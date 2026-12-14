@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CoreBench</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0c1017;--surface:#151b25;--line:#2a3442;--text:#f0f4fa;--muted:#a9b6cb;
+  --accent:#66ebc5;--warm:#ffc77e;--hot:#ff907f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,p,h1,h2,h3,pre,fieldset,figure {margin:0}
+body {min-height:100vh;background:radial-gradient(ellipse at top center,#13212b55,transparent 700px)}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,a,input,select,textarea {touch-action:manipulation}
+textarea {resize:vertical}
+a {color:var(--accent);text-underline-offset:.22em}
+button,a,summary,select,input[type=range],input[type=checkbox],input[type=radio]{cursor:pointer}
+button {border:1px solid var(--line);background:#202a38;border-radius:9px;padding:9px 14px;font-size:.9rem;font-weight:600}
+button,input,select,textarea {max-width:100%}
+button:disabled,input:disabled,select:disabled {cursor:default;opacity:.46}
+button:enabled:hover,.btn:hover {border-color:#5a6c81;filter:brightness(1.12)}
+button:active:enabled,.btn:active {transform:translateY(1px)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+::selection {color:#091f21;background:#94ffda}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]),textarea,select {
+  width:100%;background:#0d131c;border:1px solid #354151;color:var(--text);
+  border-radius:9px;padding:10px 12px;font-size:.94rem;line-height:1.45
+}
+select {text-overflow:ellipsis}
+input {accent-color:var(--accent)}
+input[type=file]{font-size:.84rem}
+input[type=file]::file-selector-button{border:1px solid var(--line);background:#243040;color:var(--text);padding:8px 13px;border-radius:9px;cursor:pointer}
+label {display:block;font-weight:550;font-size:.87rem;color:#d4ddec}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea {display:block;margin-top:6px}
+fieldset {min-width:0;border:1px solid var(--line);border-radius:10px}
+h1[tabindex="-1"]:focus {outline:none}
+h1,h2,h3 {text-wrap:balance;line-height:1.18;letter-spacing:-.035em}
+h1 {font-size:clamp(2rem,4vw,2.65rem);font-weight:645}
+h2 {font-size:1.24rem;font-weight:640;letter-spacing:-.025em}
+h3 {font-size:1.04rem;letter-spacing:-.015em}
+hr {border:none;border-top:1px solid var(--line);margin:0}
+p,li,pre,code,.note {overflow-wrap:anywhere}
+code,pre,textarea,.mono,kbd {font-family:var(--mono)}
+pre {white-space:pre-wrap;padding:14px;background:#0e141d;border-radius:10px;font-size:.85rem;overflow:auto}
+canvas {display:block;max-width:100%}
+table {width:100%;border-collapse:collapse;font-size:.88rem;text-align:left}
+th,td {border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
+th {font-size:.78rem;font-weight:550;color:var(--muted)}
+tr:last-child td {border-bottom:0}
+summary {font-size:.9rem;font-weight:600}
+details[open]>summary {margin-bottom:10px}
+svg {vertical-align:middle}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.grid.asym {grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+.stack {display:flex;flex-direction:column;gap:16px}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,24px);min-width:0}
+.row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between {justify-content:space-between}
+.grow {flex:1}
+.grid>*,.row>*,.stack>* {min-width:0}
+.muted {color:var(--muted)}
+.small {font-size:.84rem}
+.eyebrow {font:600 .71rem/1.5 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.105em}
+.metric {font-size:clamp(1.75rem,3vw,2.5rem);font-weight:610;letter-spacing:-.045em;line-height:1.15}
+.accent {color:var(--accent)}
+.note {border-radius:10px;background:#0e151f;border:1px solid var(--line);color:#becbde;font-size:.88rem;line-height:1.58;padding:14px 16px}
+.error {color:#ff9a8b}
+.tablewrap {overflow:auto;max-width:100%}
+.chip {display:inline-flex;gap:6px;align-items:center;border-radius:100px;border:1px solid #364252;background:#1b2532;padding:4px 10px;font-size:.77rem;font-weight:550;line-height:1.42}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;color:var(--text);border-radius:9px;background:#202a38;border:1px solid #354153;line-height:1.35;font-size:.9rem;font-weight:580;text-decoration:none;cursor:pointer}
+.btn.primary {background:var(--accent);color:#0b201d;border-color:transparent}
+.btn.ghost {background:transparent;color:#c6d1e1;border:1px solid var(--line)}
+.btn.danger {background:#3c2329;color:#ffb2a5;border:1px solid #733e44}
+.btn[disabled] {cursor:default;filter:none}
+.page-width {width:min(1136px,91vw);margin-inline:auto}
+#topbar {background:#0c1017dc;border-bottom:1px solid var(--line)}
+#topbar .page-width {min-height:75px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand {display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:670;font-size:1.2rem;letter-spacing:-.035em}
+.brand small {font:500 .7rem var(--mono);color:#97a9bf;border-radius:5px;border:1px solid var(--line);padding:3px 6px;letter-spacing:0}
+.brand svg {color:var(--accent);width:34px;height:34px}
+.top-actions {display:flex;align-items:center;gap:24px}
+.top-actions button,.top-actions a,#back-link {border:none;background:none;display:inline-flex;align-items:center;gap:8px;color:#bfcbda;padding:6px 0;font-weight:500;font-size:.9rem;text-decoration:none}
+.top-actions :is(a,button):hover,#back-link:hover {color:var(--text)}
+.top-actions svg,#back-link svg {width:18px;height:18px}
+#stage {padding-bottom:30px}
+.library-heading {margin:42px 0 26px;display:flex;gap:18px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.library-heading h1 {font-size:clamp(2rem,4vw,2.75rem)}
+.library-heading p,.tool-heading p {color:#acbbcf;font-size:.99rem;margin-top:9px}
+.categories {padding:4px;display:inline-flex;gap:2px;border-radius:12px;background:#10161f;border:1px solid var(--line)}
+.categories button {font-size:.84rem;border:1px solid transparent;color:var(--muted);font-weight:530;padding:7px 15px;background:none;border-radius:8px}
+.categories button[aria-pressed=true] {color:#effdf9;background:#25323f;border-color:#344251}
+#catalog {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card {text-decoration:none;display:block;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--text);transition:border-color .18s, transform .18s}
+.card:hover {border-color:var(--ink);transform:translateY(-3px)}
+.card-visual {height:clamp(112px,9vw,136px);overflow:hidden;background:radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--ink) 10%,transparent), transparent 80%),#111823;position:relative;border-bottom:1px solid var(--line)}
+.card-visual:before {content:"";position:absolute;inset:0;background-image:radial-gradient(#91abc433 0.9px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.card-visual>svg {display:block;width:100%;height:100%;position:relative;color:var(--ink);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ink) 18%,transparent))}
+.card-no {position:absolute;top:14px;left:17px;color:var(--ink);font:500 .74rem var(--mono);letter-spacing:.03em}
+.card-body {padding:18px 21px 21px}
+.card h2 {display:flex;align-items:center;justify-content:space-between;font-size:1.27rem}
+.card h2 svg {width:20px;height:20px;color:var(--ink);transition:transform .2s}
+.card:hover h2 svg {transform:translateX(3px)}
+.card p {color:#aebbce;font-size:.93rem;line-height:1.48;margin-top:8px}
+.tool-heading {margin:28px 0 24px}
+#back-link {font-size:.85rem;margin-bottom:14px}
+#back-link:hover {color:var(--accent)}
+.tool-heading h1 {display:flex;align-items:center;gap:13px}
+.tool-index {font:500 .82rem var(--mono);color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 26%,var(--surface));border-radius:10px;display:inline-grid;place-items:center;width:38px;height:38px}
+#foot {padding:22px 0 28px;color:#98a8bd;border-top:1px solid var(--line);font-size:.8rem}
+#foot svg {width:16px;height:16px;color:var(--accent)}
+#foot .row {gap:7px}
+#guide {background:var(--surface);width:min(600px,92vw);color:var(--text);border-radius:18px;border:1px solid #3b475a;max-height:85dvh;padding:24px}
+#guide::backdrop {background:#020710c9;backdrop-filter:blur(4px)}
+#guide-content {display:grid;gap:15px;margin-top:15px}
+#guide-content p,#guide-content li {font-size:.94rem;color:#c6d3e4}
+#guide-content li+li {margin-top:9px}
+#guide-content ol {margin:0;padding-left:22px}
+#guide-content li::marker {color:var(--accent)}
+#guide-content a {display:block;text-decoration:none;font-weight:550}
+#guide-content hr {margin:4px 0}
+#toast {position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);background:#d9fff4;border:1px solid var(--accent);color:#0b2620;border-radius:12px;max-width:90vw;width:max-content;font-weight:540;box-shadow:0 10px 40px #010409cc}
+#toast:not(:empty){padding:12px 20px}
+#toast:empty {display:none}
+@media(max-width:950px){
+  #catalog {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.asym,.grid {grid-template-columns:100%}
+  .library-heading {margin-top:30px}
+}
+@media(max-width:635px){
+  #catalog {grid-template-columns:100%;gap:15px}
+  #topbar .page-width {min-height:62px}
+  .brand {gap:7px;font-size:1.08rem}
+  .brand svg {width:29px;height:29px}
+  .brand small,.top-actions span {display:none}
+  .top-actions {gap:14px}
+  .top-actions a,.top-actions button {padding:8px 3px}
+  .categories {width:100%}
+  .categories button {flex:1;padding:7px 5px;font-size:.8rem}
+  .library-heading {margin:24px 0 18px;gap:14px}
+  .library-heading p,.tool-heading p {font-size:.93rem}
+  .tool-heading {margin:17px 0 20px}
+  .tool-index {width:31px;height:31px;font-size:.72rem}
+  .tool-heading h1 {font-size:clamp(1.56rem,7.4vw,2rem);gap:10px}
+  .panel {border-radius:13px}
+  .card-visual {height:102px}
+  .card-body {padding:16px 18px}
+  .card h2 {font-size:1.18rem}
+  #guide {padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="page-width">
+    <a class="brand" id="home" href="#home">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m18 2 3.9 11.8L34 18l-12.1 4.1L18 34l-4.2-11.9L2 18l11.8-4.2Z" fill="currentColor"/><circle cx="18" cy="18" r="3.6" fill="var(--bg)"/><path d="M4 10q3-6 9-6m10 28q6-1 9-7" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>
+      AstraScripts <small>v1.0</small>
+    </a>
+    <nav class="top-actions" aria-label="Resources">
+      <button id="open-guide" aria-label="Field guide" title="Field guide">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Field guide</span>
+      </button>
+      <a href="https://github.com/LysergikProductions/AstraScripts" rel="noreferrer" target="_blank" title="AstraScripts on GitHub" aria-label="View on GitHub">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><span>Source code ↗</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="page-width" id="stage">
+<noscript>Enable JavaScript in your browser to run AstraScripts locally.</noscript>
+</main>
+<footer class="page-width row between" id="foot">
+  <div class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+    Runs locally · No uploads
+  </div>
+  <span>LysergikProductions</span>
+</footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row between">
+    <h2 id="guide-title">Field guide</h2>
+    <button class="btn ghost" id="close-guide" aria-label="Close guide">Close</button>
+  </div>
+  <div id="guide-content"></div>
+</dialog>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const solo = 'cpu';
+
+const programs = [
+  {id:'rules', name:'RuleDetective', group:'Experiments', ink:'#6aebcb',
+   description:'Find rules that fit your examples and pick the best input to test next.',
+   steps:['Switch to the five-rule demo. All five rules fit the starting examples.', 'Enter a result for 12. Try 3 to keep the digit sum rule.', 'Switch to the full library to find more explanations. Each suggested input separates the surviving predictions as much as possible.']},
+  {id:'human', name:'HumanRandom', group:'Experiments', ink:'#ba9aff',
+   description:'Try to outsmart a predictor that learns your left and right choices.',
+   steps:['Choose a round length. Press the left or right arrow key, or tap a key on the screen.', 'The predictor commits to a guess before you choose. Aim to keep its accuracy near or below 50%.', 'Check your score at the end. Compare a session where you tried to be unpredictable with a session where you used a real coin.']},
+  {id:'room', name:'RoomFingerprint', group:'Utilities', ink:'#ffba76',
+   description:'Measure how a handclap echoes and fades across frequencies in a room.',
+   steps:['The demo uses a simulated decay so you can explore the graph immediately.', 'Record with the microphone or drop in a short file. Leave a second of quiet, clap once and let the echo fade.', 'Compare the estimated decay across bands. Repeat a few times in the same position before drawing conclusions.']},
+  {id:'bugs', name:'BugShrinker', group:'Utilities', ink:'#89b8ff',
+   description:'Reduce a failing input until only the parts needed to trigger it remain.',
+   steps:['Run the sample to shrink a JSON document while keeping its duplicate key.', 'For a text log, choose required fragments and enter one per line. The reducer removes sections while checking that all fragments survive.', 'The companion Python command in tools/bugshrinker.py can run a trusted local program against candidate inputs. See docs/bugs.md in the repository.']},
+  {id:'odds', name:'Coincidence', group:'Experiments', ink:'#ff958d',
+   description:'See how often a rare event turns up when it has more chances to happen.',
+   steps:['Choose independent trials, a streak, or shared birthdays.', 'Use the slider to see how the number of opportunities affects the probability.', 'Try a streak of ten heads in 1,000 tosses. Possible starts overlap, so the streak calculation accounts for their dependence.']},
+  {id:'cpu', name:'CoreBench', group:'Utilities', ink:'#c9e784',
+   description:'Compare CPU throughput with a single worker and several running in parallel.',
+   steps:['Keep the tab in front, close busy apps and choose the number of workers. The test uses CPU heavily for a short time.', 'Start the benchmark. Each worker warms up before the measured trials. You can stop the test at any time.', 'Save a baseline before changing your setup. Compare using the same browser version, power mode and settings.']}
+];
+const mounts = new Map();
+function register(id, fn) { mounts.set(id, fn); }
+const el = (root, selector) => root.querySelector(selector);
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+}
+function saveFile(filename, data, mime='text/plain') {
+  const blob = data instanceof Blob ? data : new Blob([data], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+let toastTimer;
+function toast(message) {
+  const place = document.getElementById('toast');
+  place.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => place.textContent = '', 3200);
+}
+const arrow = (back=false) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${back?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg>`;
+const numberOf = p => String(1+programs.indexOf(p)).padStart(2,'0');
+let category = 'All', current = null, unmount;
+function library(stage) {
+  document.title='AstraScripts · Tool library';
+  stage.innerHTML = `<div class="library-heading">
+      <div><h1 tabindex="-1">Tool library</h1>
+        <p>Six small programs for testing ideas, data and hardware.</p></div>
+      <div class="categories" role="group" aria-label="Filter tools">
+        ${['All','Experiments','Utilities'].map(k=>`<button data-category="${k}">${k}</button>`).join('')}
+      </div></div>
+    <div id="catalog"></div>`;
+  function filter() {
+    stage.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed', String(category===b.dataset.category)));
+    el(stage,'#catalog').innerHTML = programs.filter(p=>category==='All'||category===p.group).map(p=>`
+      <a class="card" style="--ink:${p.ink}" href="#${p.id}">
+        <div class="card-visual">${diagram(p.id)}<span class="card-no">${numberOf(p)}</span></div>
+        <div class="card-body"><h2>${p.name}${arrow()}</h2><p>${p.description}</p></div>
+      </a>`).join('');
+  }
+  for(const b of stage.querySelectorAll('[data-category]')) {
+    b.onclick = () => {category = b.dataset.category; filter();};
+  }
+  filter();
+}
+function render(initial=false) {
+  const stage = document.getElementById('stage');
+  const next = programs.find(p=>p.id===(solo||location.hash.slice(1)));
+  if(!initial && next===current) return;
+  if (typeof unmount === 'function') unmount();
+  unmount = null;
+  current = next;
+  document.getElementById('guide').close();
+  document.getElementById('toast').textContent='';
+  if (!current) library(stage);
+  else {
+    document.title = current.name+' · AstraScripts';
+    stage.innerHTML = `<div class="tool-heading" style="--ink:${current.ink}">
+      ${solo?'':`<a href="#home" id="back-link">${arrow(true)} All tools</a>`}
+      <h1 tabindex="-1"><span class="tool-index">${numberOf(current)}</span>${current.name}</h1>
+      <p>${current.description}</p></div><div id="workspace"></div>`;
+    unmount = mounts.get(current.id)(el(stage,'#workspace'));
+  }
+  if (!initial) {
+    el(stage,'h1').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function startApp() {
+  const dialog=document.getElementById('guide');
+  if(solo) {
+    const logo=document.getElementById('home');
+    logo.removeAttribute('href');
+    logo.style.cursor='default';
+  }
+  document.getElementById('open-guide').onclick = () => {
+    el(dialog,'#guide-title').textContent=current ? current.name : 'Field guide';
+    el(dialog,'#guide-content').innerHTML = current ?
+      `<ol>${current.steps.map(s=>`<li>${s}</li>`).join('')}</ol>` :
+      `<p>Choose a question to get started. Each program has its own guide.</p>
+        ${programs.map(p=>`<div><a href="#${p.id}">${p.name} →</a><p class="small">${p.description}</p></div>`).join('')}`;
+    el(dialog,'#guide-content').innerHTML += '<hr><p>Calculations run on your device. Save any results you want to keep before closing a tool.</p>';
+    dialog.showModal();
+  };
+  document.getElementById('close-guide').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog && !dialog.matches(':hover'))dialog.close();};
+  window.addEventListener('hashchange',()=>render());
+  render(true);
+}
+
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // Keep this self-contained. The exact same kernels run in the tests and in each worker.
+  function kernels() {
+    function mix(seed) {
+      let h = seed;
+      for (let i = 0; i < 16384; ++i) {
+        h = (h + 0x9e3779b9) | 0;
+        h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+        h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+        h ^= h >>> 16;
+      }
+      return h >>> 0;
+    }
+
+    function fractal(phase) {
+      let h = 0;
+      for (let y = 0; y < 64; ++y) {
+        const ci = (2 * y - 63) / 64;
+        for (let x = 0; x < 64; ++x) {
+          const cr = (3 * x - 127 + phase) / 64;
+          let a = 0, b = 0, steps = 0;
+          while (steps < 48 && a * a + b * b <= 4) {
+            const next = a * a - b * b + cr;
+            b = 2 * a * b + ci;
+            a = next;
+            ++steps;
+          }
+          h = (Math.imul(h, 31) + steps) | 0;
+        }
+      }
+      return h >>> 0;
+    }
+
+    const functions = { mix, fractal };
+    const expected = { mix: [117055753, 3726951385], fractal: [3948901004, 1799316754] };
+    function measure({ kind, duration, seed }) {
+      const fn = functions[kind];
+      const start = performance.now();
+      let batches = 0;
+      do {
+        const phase = (batches + seed) & 1;
+        if (fn(phase) !== expected[kind][phase]) throw new Error('Incorrect benchmark checksum.');
+        ++batches;
+      } while (performance.now() - start < duration);
+      return batches;
+    }
+    return { mix, fractal, measure };
+  }
+
+  const VERSION = 'CoreBench/1';
+  const MODES = {
+    quick: { name: 'Quick', trials: 3, ms: 250 },
+    extended: { name: 'Extended', trials: 5, ms: 600 }
+  };
+  const JOBS = {
+    mix: { name: '32-bit integer mix', unit: 'million rounds/s', size: 16384 },
+    fractal: { name: 'Mandelbrot · Float64', unit: 'million pixels/s', size: 4096 }
+  };
+  const WARMUP = 150;
+
+  function plan(workers, mode) {
+    if (!Number.isInteger(workers) || workers < 1 || workers > 8 || !Object.hasOwn(MODES, mode))
+      throw new Error('Unsupported test plan.');
+    const series = [];
+    for (const kind of Object.keys(JOBS)) {
+      for (const count of new Set([1, workers])) series.push({ kind, count, samples: [] });
+    }
+    return { version: VERSION, workers, mode, series };
+  }
+
+  function rate(kind, sample) {
+    return sample.batches * JOBS[kind].size / (1000 * sample.ms);
+  }
+
+  function median(values) {
+    if (!values.length) return null;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function validSample(sample, count, duration) {
+    return Number.isSafeInteger(sample?.batches) && sample.batches >= count &&
+      Number.isFinite(sample.ms) && sample.ms >= duration - 2 && sample.ms <= 10000;
+  }
+
+  function readBaseline(data) {
+    const invalid = () => { throw new Error('Choose a complete CoreBench v1 JSON result.'); };
+    if (data?.version !== VERSION || !Object.hasOwn(MODES, data.mode) || typeof data.mode !== 'string') invalid();
+    const ref = plan(data.workers, data.mode);
+    if (!Array.isArray(data.series) || data.series.length !== ref.series.length) invalid();
+    for (const [i, target] of ref.series.entries()) {
+      const row = data.series[i];
+      if (row?.kind !== target.kind || row.count !== target.count ||
+          !Array.isArray(row.samples) || row.samples.length !== MODES[ref.mode].trials) invalid();
+      for (const sample of row.samples) {
+        if (!validSample(sample, target.count, MODES[ref.mode].ms)) invalid();
+        target.samples.push({ batches: sample.batches, ms: sample.ms });
+      }
+    }
+    return ref;
+  }
+
+  const workerCode = 'const run = (' + kernels.toString() + ')().measure; ' +
+    'self.onmessage = event => self.postMessage(run(event.data));';
+
+  // One synchronized dispatch at a time. Include latency up to the last reply.
+  function createPool(size) {
+    const workers = [];
+    let rejectActive, timer;
+    const url = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+    function stop(reason) {
+      clearTimeout(timer);
+      if (rejectActive) rejectActive(new Error(reason));
+      for (const worker of workers) worker.terminate();
+      workers.length = 0;
+    }
+    try {
+      for (let i = 0; i < size; i++) workers.push(new Worker(url));
+    } catch (e) {
+      stop();
+      throw e;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+
+    async function sample({ count, kind }, duration) {
+      if (!workers.length) throw new Error('Benchmark stopped.');
+      try {
+        return await new Promise((resolve, reject) => {
+          rejectActive = reject;
+          timer = setTimeout(() => stop('Workers timed out. Try fewer workers.'), 5000 + duration);
+          let pending = count, batches = 0;
+          const start = performance.now();
+          for (let seed = 0; seed < count; ++seed) {
+            const worker = workers[seed];
+            worker.onerror = e => {
+              e.preventDefault();
+              stop('Worker failed. Check browser support and try again.');
+            };
+            worker.onmessage = ({ data }) => {
+              if (!Number.isSafeInteger(data) || data < 1) return stop('Invalid worker result.');
+              batches += data;
+              if (--pending === 0) resolve({ batches, ms: performance.now() - start });
+            };
+            worker.postMessage({ kind, duration, seed });
+          }
+        });
+      } finally {
+        clearTimeout(timer);
+        rejectActive = null;
+      }
+    }
+    return { sample, stop };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { kernels, workerCode, rate, median, plan, readBaseline };
+    return;
+  }
+
+  register('cpu', root => {
+    const cores = navigator.hardwareConcurrency || 0;
+    const max = Math.min(8, cores || 2);
+    const counts = max === 1 ? [1] : Array.from({ length: max - 1 }, (_, i) => i + 2);
+    const label = n => n + (n === 1 ? ' worker' : ' workers');
+    const fmt = x => x.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+    const $ = selector => root.querySelector(selector);
+    let pool, result, reference, disposed = false;
+    root.innerHTML = `
+      <style>
+        .cb-track {height:11px;background:var(--line);border-radius:4px;overflow:hidden}
+        .cb-fill {height:100%;background:var(--accent);border-radius:4px;transition:width .18s}
+        .cb-fill.cb-many {background:var(--warm)}
+        .cb-meter {display:grid;gap:7px;font-variant-numeric:tabular-nums}
+        .cb-meter strong {font-size:1.15rem}
+        .cb-chart {padding-top:18px;border-top:1px solid var(--line)}
+        .cb-test progress {width:100%;accent-color:var(--accent);height:8px}
+        .cb-test summary {cursor:pointer}
+        .cb-test [hidden] {display:none}
+        .cb-test label {display:grid;gap:7px}
+        .cb-test select {width:100%}
+        .cb-test .cb-speed {font-weight:600;font-size:1.08rem}
+        .cb-test p {margin:0}
+        .cb-test .cb-compare {overflow-wrap:anywhere}
+      </style>
+      <div class="grid asym cb-test">
+        <section class="panel stack">
+          <div class="row between"><h2>Test plan</h2>
+            <span class="chip">${cores ? cores + ' logical CPUs reported' : 'CPU count unknown'}</span>
+          </div>
+          <label>Worker comparison
+            <select id="cb-workers">${counts.map(n => `<option value="${n}" ${n===Math.min(max,4)?'selected':''}>${n===1?'Single worker only':'1 vs '+label(n)}</option>`).join('')}</select>
+          </label>
+          <label>Sample length
+            <select id="cb-mode">${Object.entries(MODES).map(([id, m]) => `<option value="${id}">${m.name} · ${m.trials} × ${m.ms} ms</option>`).join('')}</select>
+          </label>
+          <div class="note small" id="cb-load"></div>
+          <div class="row"><button class="btn primary grow" id="cb-start">Run benchmark</button>
+            <button class="btn danger" id="cb-cancel" hidden>Stop</button></div>
+          <progress max="1" value="0" aria-label="Benchmark progress"></progress>
+          <div id="cb-status" role="status" class="muted small">Ready. Close other busy apps before testing.</div>
+          <details class="small"><summary>How it measures speed</summary>
+            <p class="muted">Each worker warms up, then repeats a fixed workload. Every batch is checked against a known checksum. The median throughput includes time spent waiting for the slowest worker. Browser, power mode and other apps affect results. Workers can share a CPU.</p>
+          </details>
+        </section>
+        <section class="panel stack">
+          <div class="row between"><h2>Throughput</h2><span id="cb-caption" class="chip"></span></div>
+          <div id="cb-chart" class="stack"></div>
+          <div class="muted small">Longer bars mean more work per second. Each test has its own scale.</div>
+          <details id="cb-trials" class="small" hidden><summary>Trial measurements</summary><div class="tablewrap"></div></details>
+          <div class="row">
+            <button class="btn" id="cb-export" disabled>Export JSON</button>
+            <button class="btn" id="cb-pin" disabled>Set baseline</button>
+            <button class="btn ghost" id="cb-compare">Load baseline</button>
+            <input id="cb-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="row between small">
+            <span class="muted cb-compare" id="cb-baseline">Use an earlier JSON export to compare runs.</span>
+            <button class="btn ghost" id="cb-clear" hidden>Clear baseline</button>
+          </div>
+        </section>
+      </div>`;
+
+    const selected = () => plan(Number($('#cb-workers').value), $('#cb-mode').value);
+    const speeds = row => row.samples.map(s => rate(row.kind, s));
+
+    function paint(report = result || selected()) {
+      const comparable = reference && reference.mode === report.mode && reference.workers === report.workers;
+      const describe = r => MODES[r.mode].name + ' · ' + label(r.workers);
+      $('#cb-caption').textContent = describe(report);
+      $('#cb-clear').hidden = !reference;
+      $('#cb-baseline').textContent = !reference ? 'Use an earlier JSON export to compare runs.' :
+        'Baseline · ' + describe(reference) + (comparable ? ' · Changes shown in percent' : ' · Match the test plan to compare');
+      $('#cb-chart').innerHTML = Object.entries(JOBS).map(([kind, job]) => {
+        const rows = report.series.filter(r => r.kind === kind);
+        const scores = rows.map(r => median(speeds(r)));
+        const scale = Math.max(...scores) || 1;
+        const gain = scores[1] ? fmt(scores[1] / scores[0]) + '×' : '';
+        const bars = rows.map(({count}, i) => {
+          const value = scores[i];
+          let delta = '';
+          if (value && comparable) {
+            const old = reference.series.find(r => r.kind === kind && r.count === count);
+            const change = 100 * (value / median(speeds(old)) - 1);
+            delta = `<span class="small muted">${change>=0?'+':''}${change.toFixed(1)}%</span>`;
+          }
+          return `<div class="cb-meter"><div class="row between small"><span>${label(count)}</span>
+            <span>${delta} <strong class="mono">${value ? fmt(value) : '—'}</strong></span></div>
+            <div class="cb-track"><div class="cb-fill ${i?'cb-many':''}" style="width:${100*value/scale}%"></div></div></div>`;
+        }).join('');
+        return `<div class="stack cb-chart"><div class="row between"><div><h3>${job.name}</h3>
+          <div class="muted small">${job.unit}</div></div><span class="cb-speed accent">${gain}</span></div>${bars}</div>`;
+      }).join('');
+      $('#cb-trials').hidden = !!pool || !result;
+      if (result && !pool) {
+        $('#cb-trials .tablewrap').innerHTML = '<table><thead><tr><th>Test</th><th>Workers</th><th>Trials</th></tr></thead><tbody>' +
+          result.series.map(r => `<tr><td>${JOBS[r.kind].name}</td><td>${r.count}</td><td>${speeds(r).map(fmt).join(' · ')}</td></tr>`).join('') +
+          '</tbody></table>';
+      }
+    }
+
+    function settings() {
+      const p = selected(), mode = MODES[p.mode];
+      const seconds = (p.series.length * (WARMUP + mode.trials * mode.ms)) / 1000;
+      $('#cb-load').textContent = `High CPU load for about ${Math.ceil(seconds)} seconds. Up to ${label(p.workers)}. Leaving this tab stops the test.`;
+      paint();
+    }
+    function controls() {
+      for (const id of ['workers', 'mode', 'start', 'compare', 'clear']) $('#cb-' + id).disabled = !!pool;
+      for (const id of ['pin', 'export']) $('#cb-' + id).disabled = !!pool || !result;
+      $('#cb-cancel').hidden = !pool;
+    }
+
+    async function start() {
+      if (pool || disposed || document.hidden) return;
+      const report = selected(), mode = MODES[report.mode], status = $('#cb-status');
+      const progress = $('progress');
+      progress.value = 0;
+      progress.max = report.series.length * (mode.trials + 1);
+      try {
+        pool = createPool(report.workers);
+        controls();
+        paint(report);
+        for (const row of report.series) {
+          const title = JOBS[row.kind].name + ' · ' + label(row.count);
+          status.textContent = title + ' · Warming up';
+          await pool.sample(row, WARMUP);
+          progress.value++;
+          for (let i = 1; i <= mode.trials; i++) {
+            status.textContent = title + ' · Trial ' + i + ' of ' + mode.trials;
+            const trial = await pool.sample(row, mode.ms);
+            if (!validSample(trial, row.count, mode.ms)) {
+              throw new Error('Inconsistent trial timing. Retry with fewer workers or another browser.');
+            }
+            row.samples.push(trial);
+            progress.value++;
+            paint(report);
+          }
+        }
+        report.finished = new Date().toISOString();
+        report.logicalCPUs = cores || null;
+        result = report;
+        status.textContent = 'Complete. Every batch passed its checksum. Showing medians.';
+      } catch (error) {
+        progress.value = 0;
+        status.textContent = (error.message || 'Unable to run workers.') + (result ? ' Showing last complete run.' : '');
+      } finally {
+        pool?.stop();
+        pool = null;
+        if (!disposed) { controls(); paint(); }
+      }
+    }
+    const stop = () => pool?.stop('Benchmark stopped.');
+    const onVisibility = () => { if (document.hidden) stop(); };
+    $('#cb-start').onclick = start;
+    $('#cb-cancel').onclick = stop;
+    $('#cb-workers').onchange = $('#cb-mode').onchange = settings;
+    $('#cb-pin').onclick = () => { reference = result; paint(); };
+    $('#cb-clear').onclick = () => { reference = null; paint(); };
+    $('#cb-export').onclick = () => saveFile('CoreBench-' + result.finished.replace(/[:.]/g, '-') + '.json',
+      JSON.stringify(result, null, 2), 'application/json');
+    $('#cb-compare').onclick = () => $('#cb-file').click();
+    $('#cb-file').onchange = async event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        if (file.size > 65536) throw new Error('Baseline file is too large.');
+        const data = await file.text();
+        if (disposed || pool) return;
+        reference = readBaseline(JSON.parse(data));
+        paint();
+      } catch (e) {
+        if (!disposed) toast(e instanceof SyntaxError ? 'Choose a CoreBench JSON result.' : e.message);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', stop);
+    settings();
+    return () => {
+      disposed = true;
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', stop);
+    };
+  });
+})();
+
+</script>
+<script>startApp();</script>
+</body>
+</html>

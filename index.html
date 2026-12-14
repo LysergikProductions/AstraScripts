@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AstraScripts</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0c1017;--surface:#151b25;--line:#2a3442;--text:#f0f4fa;--muted:#a9b6cb;
+  --accent:#66ebc5;--warm:#ffc77e;--hot:#ff907f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,p,h1,h2,h3,pre,fieldset,figure {margin:0}
+body {min-height:100vh;background:radial-gradient(ellipse at top center,#13212b55,transparent 700px)}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,a,input,select,textarea {touch-action:manipulation}
+textarea {resize:vertical}
+a {color:var(--accent);text-underline-offset:.22em}
+button,a,summary,select,input[type=range],input[type=checkbox],input[type=radio]{cursor:pointer}
+button {border:1px solid var(--line);background:#202a38;border-radius:9px;padding:9px 14px;font-size:.9rem;font-weight:600}
+button,input,select,textarea {max-width:100%}
+button:disabled,input:disabled,select:disabled {cursor:default;opacity:.46}
+button:enabled:hover,.btn:hover {border-color:#5a6c81;filter:brightness(1.12)}
+button:active:enabled,.btn:active {transform:translateY(1px)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+::selection {color:#091f21;background:#94ffda}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]),textarea,select {
+  width:100%;background:#0d131c;border:1px solid #354151;color:var(--text);
+  border-radius:9px;padding:10px 12px;font-size:.94rem;line-height:1.45
+}
+select {text-overflow:ellipsis}
+input {accent-color:var(--accent)}
+input[type=file]{font-size:.84rem}
+input[type=file]::file-selector-button{border:1px solid var(--line);background:#243040;color:var(--text);padding:8px 13px;border-radius:9px;cursor:pointer}
+label {display:block;font-weight:550;font-size:.87rem;color:#d4ddec}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea {display:block;margin-top:6px}
+fieldset {min-width:0;border:1px solid var(--line);border-radius:10px}
+h1[tabindex="-1"]:focus {outline:none}
+h1,h2,h3 {text-wrap:balance;line-height:1.18;letter-spacing:-.035em}
+h1 {font-size:clamp(2rem,4vw,2.65rem);font-weight:645}
+h2 {font-size:1.24rem;font-weight:640;letter-spacing:-.025em}
+h3 {font-size:1.04rem;letter-spacing:-.015em}
+hr {border:none;border-top:1px solid var(--line);margin:0}
+p,li,pre,code,.note {overflow-wrap:anywhere}
+code,pre,textarea,.mono,kbd {font-family:var(--mono)}
+pre {white-space:pre-wrap;padding:14px;background:#0e141d;border-radius:10px;font-size:.85rem;overflow:auto}
+canvas {display:block;max-width:100%}
+table {width:100%;border-collapse:collapse;font-size:.88rem;text-align:left}
+th,td {border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
+th {font-size:.78rem;font-weight:550;color:var(--muted)}
+tr:last-child td {border-bottom:0}
+summary {font-size:.9rem;font-weight:600}
+details[open]>summary {margin-bottom:10px}
+svg {vertical-align:middle}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.grid.asym {grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+.stack {display:flex;flex-direction:column;gap:16px}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,24px);min-width:0}
+.row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between {justify-content:space-between}
+.grow {flex:1}
+.grid>*,.row>*,.stack>* {min-width:0}
+.muted {color:var(--muted)}
+.small {font-size:.84rem}
+.eyebrow {font:600 .71rem/1.5 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.105em}
+.metric {font-size:clamp(1.75rem,3vw,2.5rem);font-weight:610;letter-spacing:-.045em;line-height:1.15}
+.accent {color:var(--accent)}
+.note {border-radius:10px;background:#0e151f;border:1px solid var(--line);color:#becbde;font-size:.88rem;line-height:1.58;padding:14px 16px}
+.error {color:#ff9a8b}
+.tablewrap {overflow:auto;max-width:100%}
+.chip {display:inline-flex;gap:6px;align-items:center;border-radius:100px;border:1px solid #364252;background:#1b2532;padding:4px 10px;font-size:.77rem;font-weight:550;line-height:1.42}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;color:var(--text);border-radius:9px;background:#202a38;border:1px solid #354153;line-height:1.35;font-size:.9rem;font-weight:580;text-decoration:none;cursor:pointer}
+.btn.primary {background:var(--accent);color:#0b201d;border-color:transparent}
+.btn.ghost {background:transparent;color:#c6d1e1;border:1px solid var(--line)}
+.btn.danger {background:#3c2329;color:#ffb2a5;border:1px solid #733e44}
+.btn[disabled] {cursor:default;filter:none}
+.page-width {width:min(1136px,91vw);margin-inline:auto}
+#topbar {background:#0c1017dc;border-bottom:1px solid var(--line)}
+#topbar .page-width {min-height:75px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand {display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:670;font-size:1.2rem;letter-spacing:-.035em}
+.brand small {font:500 .7rem var(--mono);color:#97a9bf;border-radius:5px;border:1px solid var(--line);padding:3px 6px;letter-spacing:0}
+.brand svg {color:var(--accent);width:34px;height:34px}
+.top-actions {display:flex;align-items:center;gap:24px}
+.top-actions button,.top-actions a,#back-link {border:none;background:none;display:inline-flex;align-items:center;gap:8px;color:#bfcbda;padding:6px 0;font-weight:500;font-size:.9rem;text-decoration:none}
+.top-actions :is(a,button):hover,#back-link:hover {color:var(--text)}
+.top-actions svg,#back-link svg {width:18px;height:18px}
+#stage {padding-bottom:30px}
+.library-heading {margin:42px 0 26px;display:flex;gap:18px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.library-heading h1 {font-size:clamp(2rem,4vw,2.75rem)}
+.library-heading p,.tool-heading p {color:#acbbcf;font-size:.99rem;margin-top:9px}
+.categories {padding:4px;display:inline-flex;gap:2px;border-radius:12px;background:#10161f;border:1px solid var(--line)}
+.categories button {font-size:.84rem;border:1px solid transparent;color:var(--muted);font-weight:530;padding:7px 15px;background:none;border-radius:8px}
+.categories button[aria-pressed=true] {color:#effdf9;background:#25323f;border-color:#344251}
+#catalog {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card {text-decoration:none;display:block;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--text);transition:border-color .18s, transform .18s}
+.card:hover {border-color:var(--ink);transform:translateY(-3px)}
+.card-visual {height:clamp(112px,9vw,136px);overflow:hidden;background:radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--ink) 10%,transparent), transparent 80%),#111823;position:relative;border-bottom:1px solid var(--line)}
+.card-visual:before {content:"";position:absolute;inset:0;background-image:radial-gradient(#91abc433 0.9px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.card-visual>svg {display:block;width:100%;height:100%;position:relative;color:var(--ink);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ink) 18%,transparent))}
+.card-no {position:absolute;top:14px;left:17px;color:var(--ink);font:500 .74rem var(--mono);letter-spacing:.03em}
+.card-body {padding:18px 21px 21px}
+.card h2 {display:flex;align-items:center;justify-content:space-between;font-size:1.27rem}
+.card h2 svg {width:20px;height:20px;color:var(--ink);transition:transform .2s}
+.card:hover h2 svg {transform:translateX(3px)}
+.card p {color:#aebbce;font-size:.93rem;line-height:1.48;margin-top:8px}
+.tool-heading {margin:28px 0 24px}
+#back-link {font-size:.85rem;margin-bottom:14px}
+#back-link:hover {color:var(--accent)}
+.tool-heading h1 {display:flex;align-items:center;gap:13px}
+.tool-index {font:500 .82rem var(--mono);color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 26%,var(--surface));border-radius:10px;display:inline-grid;place-items:center;width:38px;height:38px}
+#foot {padding:22px 0 28px;color:#98a8bd;border-top:1px solid var(--line);font-size:.8rem}
+#foot svg {width:16px;height:16px;color:var(--accent)}
+#foot .row {gap:7px}
+#guide {background:var(--surface);width:min(600px,92vw);color:var(--text);border-radius:18px;border:1px solid #3b475a;max-height:85dvh;padding:24px}
+#guide::backdrop {background:#020710c9;backdrop-filter:blur(4px)}
+#guide-content {display:grid;gap:15px;margin-top:15px}
+#guide-content p,#guide-content li {font-size:.94rem;color:#c6d3e4}
+#guide-content li+li {margin-top:9px}
+#guide-content ol {margin:0;padding-left:22px}
+#guide-content li::marker {color:var(--accent)}
+#guide-content a {display:block;text-decoration:none;font-weight:550}
+#guide-content hr {margin:4px 0}
+#toast {position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);background:#d9fff4;border:1px solid var(--accent);color:#0b2620;border-radius:12px;max-width:90vw;width:max-content;font-weight:540;box-shadow:0 10px 40px #010409cc}
+#toast:not(:empty){padding:12px 20px}
+#toast:empty {display:none}
+@media(max-width:950px){
+  #catalog {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.asym,.grid {grid-template-columns:100%}
+  .library-heading {margin-top:30px}
+}
+@media(max-width:635px){
+  #catalog {grid-template-columns:100%;gap:15px}
+  #topbar .page-width {min-height:62px}
+  .brand {gap:7px;font-size:1.08rem}
+  .brand svg {width:29px;height:29px}
+  .brand small,.top-actions span {display:none}
+  .top-actions {gap:14px}
+  .top-actions a,.top-actions button {padding:8px 3px}
+  .categories {width:100%}
+  .categories button {flex:1;padding:7px 5px;font-size:.8rem}
+  .library-heading {margin:24px 0 18px;gap:14px}
+  .library-heading p,.tool-heading p {font-size:.93rem}
+  .tool-heading {margin:17px 0 20px}
+  .tool-index {width:31px;height:31px;font-size:.72rem}
+  .tool-heading h1 {font-size:clamp(1.56rem,7.4vw,2rem);gap:10px}
+  .panel {border-radius:13px}
+  .card-visual {height:102px}
+  .card-body {padding:16px 18px}
+  .card h2 {font-size:1.18rem}
+  #guide {padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="page-width">
+    <a class="brand" id="home" href="#home">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m18 2 3.9 11.8L34 18l-12.1 4.1L18 34l-4.2-11.9L2 18l11.8-4.2Z" fill="currentColor"/><circle cx="18" cy="18" r="3.6" fill="var(--bg)"/><path d="M4 10q3-6 9-6m10 28q6-1 9-7" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>
+      AstraScripts <small>v1.0</small>
+    </a>
+    <nav class="top-actions" aria-label="Resources">
+      <button id="open-guide" aria-label="Field guide" title="Field guide">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Field guide</span>
+      </button>
+      <a href="https://github.com/LysergikProductions/AstraScripts" rel="noreferrer" target="_blank" title="AstraScripts on GitHub" aria-label="View on GitHub">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><span>Source code ↗</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="page-width" id="stage">
+<noscript>Enable JavaScript in your browser to run AstraScripts locally.</noscript>
+</main>
+<footer class="page-width row between" id="foot">
+  <div class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+    Runs locally · No uploads
+  </div>
+  <span>LysergikProductions</span>
+</footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row between">
+    <h2 id="guide-title">Field guide</h2>
+    <button class="btn ghost" id="close-guide" aria-label="Close guide">Close</button>
+  </div>
+  <div id="guide-content"></div>
+</dialog>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const solo = '';
+// Small, deterministic diagrams for the library. These are illustrations only.
+function diagram(id) {
+  const grid = (n, fn) => Array.from({length:n}, (_, i) => fn(i)).join('');
+  const line = (x,y,x2,y2,attrs='') => `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" ${attrs}/>`;
+  const dot = (x,y,r=3,fill='currentColor',attrs='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${attrs}/>`;
+  const path = (d,extra='') => `<path d="${d}" ${extra}/>`;
+  const txt = (x,y,t,extra='') => `<text fill="currentColor" stroke="none" text-anchor="middle" font-family="monospace" x="${x}" y="${y}" ${extra}>${t}</text>`;
+  const round = v => v.toFixed(1);
+  const art = {
+    rules() {
+      const xs = [95,124,153,182,211,240,269];
+      const curves = [0,1,2,3].map(n => xs.map((x,i) => [x, 89-9*i + [0,1.25,-1,2.5][n]*i*(i-1)*.85]));
+      return grid(4,i=>path('M'+curves[i].map(p=>p.map(round).join(',')).join(' L'),i?'stroke-dasharray="4 5" opacity=".55"':'stroke-width="2.4"'))+
+        curves[0].slice(0,6).map(p=>dot(...p,3.5)).join('')+dot(269,35,8,'#162931')+txt(269,39,'?','font-size="12" font-weight="bold"')+
+        line(81,96,288,96,'opacity=".35"')+line(81,24,81,96,'opacity=".35"')+line(269,45,269,96,'opacity=".25"');
+    },
+    human() {
+      const waves=grid(3,j=>path('M'+grid(181,i=>[i+90,round(60+Math.sin((i-26)/11+j*.92)*Math.sin(i/180*Math.PI)*(12+j*7))].join(',')+' '),`opacity="${1-j*.27}" stroke-width="1.75"`));
+      return waves + grid(11,i=>txt(80+i*20,24,'1101001010?'[i],'font-size="12" opacity=".75"'))+
+        grid(11,i=>txt(80+i*20,105,'0110101101?'[i],'font-size="12" opacity=".45"'))+
+        dot(90,60,3)+dot(270,60,3);
+    },
+    room() {
+      return line(52,60,308,60,'opacity=".45"')+grid(81,i=>{
+        let t=i-9;
+        let a=t<0?1.1:Math.exp(-t/22)*(t<1?46:7+Math.abs(Math.cos(t*.72))*30)+
+          13*Math.exp(-(((t-26)/2.3)**2))+7*Math.exp(-(((t-45)/2)**2));
+        return line(60+i*3,60-a,60+i*3,60+a,`opacity="${t<0?.45:1}" stroke-width="1.9"`);
+      });
+    },
+    bugs() {
+      return grid(5,i=> {
+        let w=[37,25,17,9,6][i], y=27+i*16;
+        return grid(2,j=>line(86+j*101-w,y,86+j*101+w,y,`stroke-width="5" opacity="${.25+i*.08}"`))+
+          line(136-7,y,136+7,y,'stroke-width="5"');
+      })+path('M232 60h22m-8-8 8 8-8 8','stroke-width="2"')+
+        path('M279 40h-7v40h7m17 0h7V40h-7','stroke-width="2"')+
+        line(281,60,294,60,'stroke-width="5"');
+    },
+    odds() {
+      return grid(17,x=>grid(7,y=>{
+        let d=Math.min(6.5,6.5*Math.exp(-(((x-8)/3.5)**2)));
+        let hot=x>=12&&y===6;
+        let lit=6-y<d-.3;
+        return dot(76+13*x,21+13*y,hot?4.3:3.6,'currentColor',`stroke="none" opacity="${hot?1:lit?.68:.12}"`)
+      }))+path('M226 92v14h65V92','stroke-width="1.2" opacity=".8"');
+    },
+    cpu() {
+      let edges='';
+      for(let i=0;i<7;i++){
+        let p=-26+i*9;
+        for(let sign of [-1,1]){
+          edges+=line(180+p,60+sign*34,180+p,60+sign*43);
+          let w=56+Math.abs(p)*1.45;
+          edges+=path(`M${180+34*sign} ${60+p} h${sign*14} l${sign*9} ${p*.45} H${180+sign*w}`,'opacity=".7"')+dot(180+sign*w,60+p*1.45,2.2);
+        }
+      }
+      return edges+'<rect x="146" y="26" width="68" height="68" rx="7" stroke-width="2"/><rect x="153" y="33" width="54" height="54" rx="4" opacity=".6"/>'+
+        grid(4,i=>`<rect x="${159+i%2*23}" y="${39+Math.floor(i/2)*23}" width="19" height="19" rx="2" fill="currentColor" opacity="${.5+i*.14}"/>`);
+    }
+  };
+  return `<svg viewBox="0 0 360 120" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${art[id]()}</svg>`;
+}
+
+const programs = [
+  {id:'rules', name:'RuleDetective', group:'Experiments', ink:'#6aebcb',
+   description:'Find rules that fit your examples and pick the best input to test next.',
+   steps:['Switch to the five-rule demo. All five rules fit the starting examples.', 'Enter a result for 12. Try 3 to keep the digit sum rule.', 'Switch to the full library to find more explanations. Each suggested input separates the surviving predictions as much as possible.']},
+  {id:'human', name:'HumanRandom', group:'Experiments', ink:'#ba9aff',
+   description:'Try to outsmart a predictor that learns your left and right choices.',
+   steps:['Choose a round length. Press the left or right arrow key, or tap a key on the screen.', 'The predictor commits to a guess before you choose. Aim to keep its accuracy near or below 50%.', 'Check your score at the end. Compare a session where you tried to be unpredictable with a session where you used a real coin.']},
+  {id:'room', name:'RoomFingerprint', group:'Utilities', ink:'#ffba76',
+   description:'Measure how a handclap echoes and fades across frequencies in a room.',
+   steps:['The demo uses a simulated decay so you can explore the graph immediately.', 'Record with the microphone or drop in a short file. Leave a second of quiet, clap once and let the echo fade.', 'Compare the estimated decay across bands. Repeat a few times in the same position before drawing conclusions.']},
+  {id:'bugs', name:'BugShrinker', group:'Utilities', ink:'#89b8ff',
+   description:'Reduce a failing input until only the parts needed to trigger it remain.',
+   steps:['Run the sample to shrink a JSON document while keeping its duplicate key.', 'For a text log, choose required fragments and enter one per line. The reducer removes sections while checking that all fragments survive.', 'The companion Python command in tools/bugshrinker.py can run a trusted local program against candidate inputs. See docs/bugs.md in the repository.']},
+  {id:'odds', name:'Coincidence', group:'Experiments', ink:'#ff958d',
+   description:'See how often a rare event turns up when it has more chances to happen.',
+   steps:['Choose independent trials, a streak, or shared birthdays.', 'Use the slider to see how the number of opportunities affects the probability.', 'Try a streak of ten heads in 1,000 tosses. Possible starts overlap, so the streak calculation accounts for their dependence.']},
+  {id:'cpu', name:'CoreBench', group:'Utilities', ink:'#c9e784',
+   description:'Compare CPU throughput with a single worker and several running in parallel.',
+   steps:['Keep the tab in front, close busy apps and choose the number of workers. The test uses CPU heavily for a short time.', 'Start the benchmark. Each worker warms up before the measured trials. You can stop the test at any time.', 'Save a baseline before changing your setup. Compare using the same browser version, power mode and settings.']}
+];
+const mounts = new Map();
+function register(id, fn) { mounts.set(id, fn); }
+const el = (root, selector) => root.querySelector(selector);
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+}
+function saveFile(filename, data, mime='text/plain') {
+  const blob = data instanceof Blob ? data : new Blob([data], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+let toastTimer;
+function toast(message) {
+  const place = document.getElementById('toast');
+  place.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => place.textContent = '', 3200);
+}
+const arrow = (back=false) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${back?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg>`;
+const numberOf = p => String(1+programs.indexOf(p)).padStart(2,'0');
+let category = 'All', current = null, unmount;
+function library(stage) {
+  document.title='AstraScripts · Tool library';
+  stage.innerHTML = `<div class="library-heading">
+      <div><h1 tabindex="-1">Tool library</h1>
+        <p>Six small programs for testing ideas, data and hardware.</p></div>
+      <div class="categories" role="group" aria-label="Filter tools">
+        ${['All','Experiments','Utilities'].map(k=>`<button data-category="${k}">${k}</button>`).join('')}
+      </div></div>
+    <div id="catalog"></div>`;
+  function filter() {
+    stage.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed', String(category===b.dataset.category)));
+    el(stage,'#catalog').innerHTML = programs.filter(p=>category==='All'||category===p.group).map(p=>`
+      <a class="card" style="--ink:${p.ink}" href="#${p.id}">
+        <div class="card-visual">${diagram(p.id)}<span class="card-no">${numberOf(p)}</span></div>
+        <div class="card-body"><h2>${p.name}${arrow()}</h2><p>${p.description}</p></div>
+      </a>`).join('');
+  }
+  for(const b of stage.querySelectorAll('[data-category]')) {
+    b.onclick = () => {category = b.dataset.category; filter();};
+  }
+  filter();
+}
+function render(initial=false) {
+  const stage = document.getElementById('stage');
+  const next = programs.find(p=>p.id===(solo||location.hash.slice(1)));
+  if(!initial && next===current) return;
+  if (typeof unmount === 'function') unmount();
+  unmount = null;
+  current = next;
+  document.getElementById('guide').close();
+  document.getElementById('toast').textContent='';
+  if (!current) library(stage);
+  else {
+    document.title = current.name+' · AstraScripts';
+    stage.innerHTML = `<div class="tool-heading" style="--ink:${current.ink}">
+      ${solo?'':`<a href="#home" id="back-link">${arrow(true)} All tools</a>`}
+      <h1 tabindex="-1"><span class="tool-index">${numberOf(current)}</span>${current.name}</h1>
+      <p>${current.description}</p></div><div id="workspace"></div>`;
+    unmount = mounts.get(current.id)(el(stage,'#workspace'));
+  }
+  if (!initial) {
+    el(stage,'h1').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function startApp() {
+  const dialog=document.getElementById('guide');
+  if(solo) {
+    const logo=document.getElementById('home');
+    logo.removeAttribute('href');
+    logo.style.cursor='default';
+  }
+  document.getElementById('open-guide').onclick = () => {
+    el(dialog,'#guide-title').textContent=current ? current.name : 'Field guide';
+    el(dialog,'#guide-content').innerHTML = current ?
+      `<ol>${current.steps.map(s=>`<li>${s}</li>`).join('')}</ol>` :
+      `<p>Choose a question to get started. Each program has its own guide.</p>
+        ${programs.map(p=>`<div><a href="#${p.id}">${p.name} →</a><p class="small">${p.description}</p></div>`).join('')}`;
+    el(dialog,'#guide-content').innerHTML += '<hr><p>Calculations run on your device. Save any results you want to keep before closing a tool.</p>';
+    dialog.showModal();
+  };
+  document.getElementById('close-guide').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog && !dialog.matches(':hover'))dialog.close();};
+  window.addEventListener('hashchange',()=>render());
+  render(true);
+}
+
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const MAX = 999;
+  const START = '1 = 1\n2 = 2\n3 = 3\n4 = 4\n5 = 5';
+  const validX = x => Number.isInteger(x) && x >= 0 && x <= MAX;
+  const validY = s => /^[+-]?\d+$/.test(s) && Number.isSafeInteger(Number(s));
+
+  function parsePairs(text) {
+    const pairs = new Map();
+    text.split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      const match = /^([+-]?\d+)(?:\s*(?:=>|->|→|=|:|,)\s*|\s+)([+-]?\d+)$/.exec(line.trim());
+      if (!match) throw Error(`Line ${i + 1} needs a pair like 3 = 9.`);
+      const x = Number(match[1]), y = Number(match[2]);
+      if (!validX(x)) throw Error(`Use an input from 0 to ${MAX} on line ${i + 1}.`);
+      if (!validY(match[2])) throw Error(`The result on line ${i + 1} exceeds safe integer precision.`);
+      if (pairs.has(x) && pairs.get(x) !== y) throw Error(`Input ${x} has conflicting results on line ${i + 1}.`);
+      pairs.set(x, y);
+    });
+    return pairs;
+  }
+
+  // A complete output vector is a collision-free key on this finite domain.
+  // Simpler labels are inserted first when multiple names describe one function.
+  function buildLibrary(demo = false) {
+    const unique = new Map();
+    function rule(label, complexity, f) {
+      const values = Int32Array.from({length: MAX + 1}, (_, x) => f(x));
+      const key = values.join(',');
+      if (unique.has(key)) unique.get(key).aliases.push(label);
+      else unique.set(key, {label, aliases: [], complexity, values});
+    }
+    const digits = x => Array.from(String(x), Number);
+    const sum = x => digits(x).reduce((a, b) => a + b);
+    rule('x', 0, x => x);
+    rule('First digit', 1, x => Number(String(x)[0]));
+    rule('Last digit', 1, x => x % 10);
+    rule('Digit sum', 1, sum);
+    rule('x mod 6', 1, x => x % 6);
+    if (demo) return [...unique.values()];
+
+    rule('Digital root', 2, x => x === 0 ? 0 : 1 + (x - 1) % 9);
+    rule('Digit product', 1, x => digits(x).reduce((a, b) => a * b));
+    rule('Digit count', 1, x => digits(x).length);
+    rule('Largest digit', 1, x => Math.max(...digits(x)));
+    rule('Smallest digit', 1, x => Math.min(...digits(x)));
+    rule('Reversed digits', 1, x => Number(digits(x).reverse().join('')));
+    rule('Sum of squared digits', 2, x => digits(x).reduce((a, b) => a + b*b, 0));
+    rule('Number of ones in binary', 2, x => x.toString(2).replace(/0/g, '').length);
+    rule('⌊√x⌋', 2, x => Math.floor(Math.sqrt(x)));
+    rule('x(x + 1) / 2', 2, x => x * (x + 1) / 2);
+    rule('x(x − 1) / 2', 2, x => x * (x - 1) / 2);
+    const shift = n => n ? (n > 0 ? ' + ' : ' − ') + Math.abs(n) : '';
+    for (let b = -9; b <= 9; b++) {
+      rule(String(b), 1, () => b);
+      for (let a = -9; a <= 9; a++) {
+        if (!a || (a === 1 && b === 0)) continue;
+        const scale = (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : Math.abs(a));
+        rule(scale + 'x' + shift(b), Number(a !== 1) + Number(b !== 0), x => a*x + b);
+      }
+      rule('x²' + shift(b), b ? 2 : 1, x => x*x + b);
+      rule('x³' + shift(b), b ? 2 : 1, x => x*x*x + b);
+    }
+    for (let n = 2; n <= 32; n++) {
+      if (n !== 6) rule('x mod ' + n, 1, x => x % n);
+      rule(`⌊x / ${n}⌋`, 2, x => Math.floor(x / n));
+      rule(`⌈x / ${n}⌉`, 2, x => Math.ceil(x / n));
+      rule(`Round(x / ${n})`, 2, x => Math.round(x / n));
+    }
+    return [...unique.values()].sort((a, b) => a.complexity - b.complexity);
+  }
+
+  function split(rules, x) {
+    const groups = new Map();
+    for (const rule of rules) {
+      const y = rule.values[x];
+      groups.set(y, (groups.get(y) || 0) + 1);
+    }
+    let gain = 0;
+    for (const count of groups.values()) {
+      const p = count / rules.length;
+      gain -= p * Math.log2(p);
+    }
+    return {x, groups, gain};
+  }
+
+  function infer(library, pairs) {
+    const matches = library.filter(rule => {
+      for (const [x, y] of pairs) if (rule.values[x] !== y) return false;
+      return true;
+    });
+    // A deterministic rule's answer has zero entropy given the rule.
+    // With equal weight per distinct rule, information gain is answer entropy.
+    let best = null;
+    if (matches.length > 1) {
+      for (let x = 0; x <= MAX; x++) {
+        if (pairs.has(x)) continue;
+        const trial = split(matches, x);
+        if (!best || trial.gain > best.gain + 1e-10) best = trial;
+      }
+    }
+    return {matches, best};
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {START, MAX, parsePairs, buildLibrary, split, infer};
+    return;
+  }
+
+  register('rules', root => {
+    const libraries = {full: buildLibrary(), demo: buildLibrary(true)};
+    root.innerHTML = `
+      <style>
+        .rd-input {font: 1rem/1.6 ui-monospace, monospace; min-height: 9rem; resize: vertical}
+        .rd-pair {display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; gap: 10px; align-items: end}
+        .rd-pair span {align-self: end; line-height: 42px}
+        .rd-next {font-size: clamp(1.55rem,4vw,2.3rem); font-weight: 650; letter-spacing: -.03em}
+        .rd-answers {display: flex; flex-wrap: wrap; gap: 7px}
+        .rd-answers .btn {font-variant-numeric: tabular-nums; padding: 6px 11px; gap: 9px; font-size: .95rem}
+        .rd-answers .btn[aria-pressed=true] {border-color: var(--accent); color: var(--accent)}
+        .rd-answers button small {color: var(--muted); font-size: .74rem}
+        .rd-answers button b {font-weight: 600}
+        .rd-empty:empty {display: none}
+        .rd-list {margin-top: 16px}
+        .rd-list td:last-child, .rd-list th:last-child {text-align: right}
+        .rd-list td:first-child, .rd-list th:first-child {width: 48px}
+        .rd-status {min-height: 1.4em}
+        .rd-pair label {min-width: 0}
+        .rd-scope {width: auto; max-width: 100%}
+        @media(max-width: 720px) {
+          .rd-pair {grid-template-columns: minmax(0,1fr) auto minmax(0,1fr)}
+          .rd-pair button {grid-column: 1/-1}
+        }
+      </style>
+      <div class="grid asym">
+        <section class="panel stack">
+          <div class="row between"><h2>Examples</h2><button class="btn ghost" id="rd-reset">Reset</button></div>
+          <label for="rd-pairs">One input and result per line</label>
+          <textarea class="rd-input" id="rd-pairs" rows="5" spellcheck="false" placeholder="3 = 9">${START}</textarea>
+          <div class="row between">
+            <button class="btn ghost" id="rd-clear">Clear</button>
+            <select class="rd-scope" id="rd-lib" aria-label="Rule library">
+              <option value="full">All ${libraries.full.length} rules</option>
+              <option value="demo">Five-rule demo</option>
+            </select>
+          </div>
+          <div class="small muted">Use inputs from 0 to 999 and integer results. Try your own examples or switch to the five-rule demo.</div>
+          <div id="rd-error" class="error rd-empty" role="alert"></div>
+        </section>
+        <section class="panel stack">
+          <div id="rd-status" class="rd-status" aria-live="polite"></div>
+          <form id="rd-form" class="rd-pair">
+            <label>Input x<input id="rd-x" type="text" inputmode="numeric" required autocomplete="off"></label>
+            <span class="muted" aria-hidden="true">→</span>
+            <label>Result y<input id="rd-y" type="text" inputmode="text" required autocomplete="off" placeholder="?"></label>
+            <button class="btn primary" type="submit">Add pair</button>
+          </form>
+          <div class="error rd-empty" id="rd-warning" role="alert"></div>
+          <div id="rd-gain" class="small muted rd-empty"></div>
+          <div id="rd-answers" class="rd-answers rd-empty"></div>
+          <div id="rd-preview" class="small accent rd-empty" aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="panel stack rd-list">
+        <div class="row between">
+          <h2 id="rd-count">Matching rules</h2>
+          <button class="btn" id="rd-save">Export JSON</button>
+        </div>
+        <div class="tablewrap" id="rd-table"></div>
+        <div id="rd-pages" class="row between rd-empty"></div>
+        <details class="small muted">
+          <summary>How are rules compared?</summary>
+          <p>Simpler formulas appear first. Rules with identical answers for every input from 0 to 999 count once. Even one match only identifies a rule within the selected library.</p>
+          <p>The recommendation maximizes the information in the predicted result. Each distinct matching rule gets equal weight. Ties go to the smallest untested input. Two equally likely answers yield one bit of information.</p>
+        </details>
+      </section>`;
+
+    const $ = id => root.querySelector('#rd-' + id);
+    const pairsBox = $('pairs'), input = $('x'), answer = $('y'), library = $('lib');
+    let rows, matches, best, trial, page, showAll;
+    const pageSize = 10;
+    const plural = n => n === 1 ? 'rule' : 'rules';
+
+    function drawTable() {
+      const count = matches.length;
+      $('count').textContent = `${count} matching ${plural(count)}`;
+      const start = page * pageSize;
+      const end = Math.min(start + pageSize, count);
+      $('table').innerHTML = count ? `<table><thead><tr><th>#</th><th>Rule</th>
+        <th>${trial ? 'y at x = ' + trial.x : 'y'}</th></tr></thead><tbody>` +
+        matches.slice(start, end).map((r, i) => `<tr><td class="muted">${start+i+1}</td>
+          <td>${esc(r.label)}${r.aliases.length ? ' <span class="small muted">or ' + esc(r.aliases.join(', ')) + '</span>' : ''}</td>
+          <td class="mono accent">${trial ? r.values[trial.x] : '—'}</td></tr>`).join('') + '</tbody></table>'
+        : '<span class="muted">Edit the examples or choose another library to start again.</span>';
+      $('pages').innerHTML = count > pageSize ? `<button class="btn" data-page="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
+        <span class="small muted">${start+1}–${end} of ${count}</span>
+        <button class="btn" data-page="1" ${end === count ? 'disabled' : ''}>Next</button>` : '';
+    }
+
+    function preview() {
+      const y = answer.value.trim();
+      const ready = trial && validY(y);
+      for (const button of $('answers').querySelectorAll('[data-value]')) {
+        button.setAttribute('aria-pressed', String(Boolean(ready && Number(y) === +button.dataset.value)));
+      }
+      const n = ready ? trial.groups.get(Number(y)) || 0 : 0;
+      $('preview').textContent = !ready || !matches.length || rows.has(trial.x) ? ''
+        : n ? `This answer would leave ${n} ${plural(n)}.` : 'This answer would rule out every remaining candidate.';
+    }
+
+    function drawTest() {
+      const x = Number(input.value);
+      trial = rows && /^\d+$/.test(input.value.trim()) && validX(x) ? split(matches, x) : null;
+      $('warning').textContent = !rows ? '' : !trial ? 'Choose an input from 0 to 999.'
+        : rows.has(x) ? 'This input is already listed. Edit the original line to change it.' : '';
+      $('form').querySelector('button').disabled = !trial || rows.has(x);
+      if (best) {
+        const custom = !trial || trial.x !== best.x;
+        $('best').style.display = custom ? '' : 'none';
+        $('prompt').textContent = !trial ? 'Choose an input below.' : `What does your rule return for ${trial.x}?`;
+      }
+      $('gain').textContent = '';
+      $('answers').innerHTML = '';
+      if (trial && matches.length) {
+        const n = trial.groups.size;
+        $('gain').textContent = n > 1 ? `${n} predicted results · ${trial.gain.toFixed(2)} bits. Pick a value to preview it or enter your own. Counts show how many rules predict each result.`
+          : 'All remaining rules agree on this result.';
+        const list = [...trial.groups].sort((a,b) => b[1] - a[1] || a[0] - b[0]);
+        $('answers').innerHTML = list.slice(0, showAll ? n : 8).map(([v, k]) =>
+          `<button class="btn" data-value="${v}" aria-label="Result ${v} predicted by ${k} ${plural(k)}"><b>${v}</b><small>×${k}</small></button>`).join('') +
+          (n > 8 ? `<button class="btn ghost" data-more>${showAll ? 'Show fewer' : '+' + (n - 8) + ' more'}</button>` : '');
+      }
+      drawTable();
+      preview();
+    }
+
+    function update() {
+      rows = null; matches = []; best = null; page = 0; showAll = false;
+      $('error').textContent = '';
+      answer.value = '';
+      try {
+        rows = parsePairs(pairsBox.value);
+        ({matches, best} = infer(libraries[library.value], rows));
+      } catch (error) {
+        $('error').textContent = error.message;
+      }
+      input.disabled = answer.disabled = $('save').disabled = !rows;
+      let next = 0;
+      while (rows && rows.has(next)) next++;
+      input.value = !rows || next > MAX ? '' : best ? best.x : next;
+      const count = matches.length;
+      $('status').innerHTML = !rows ? '<h2>Check your examples</h2>' : best ?
+        `<div class="row between"><span class="eyebrow">Best next test</span><span class="chip">${count} rules left</span></div>
+        <div class="row between"><strong class="rd-next accent">x = ${best.x}</strong><button class="btn ghost" id="rd-best">Use suggestion</button></div>
+        <div class="muted" id="rd-prompt"></div>` :
+        count ? `<div class="eyebrow">One library match</div><div class="rd-next accent">${esc(matches[0].label)}</div>
+        <div class="small muted">Other rules outside this library can still fit. Test a new input to check this candidate.</div>` :
+        '<h2>No exact match</h2><p class="muted">Check the examples. Your rule may be outside this library.</p>';
+      if (rows && next > MAX) {
+        input.disabled = answer.disabled = true;
+        $('status').innerHTML += '<p>Every input has been tested.</p>';
+      }
+      drawTest();
+      if (rows && next > MAX) $('warning').textContent = '';
+    }
+
+    pairsBox.oninput = library.onchange = update;
+    $('reset').onclick = () => { pairsBox.value = START; library.value = 'full'; update(); };
+    $('clear').onclick = () => { pairsBox.value = ''; update(); pairsBox.focus(); };
+    $('status').onclick = e => {
+      if (e.target.id === 'rd-best' && best) {
+        input.value = best.x; input.oninput(); answer.focus();
+      }
+    };
+    input.oninput = () => { answer.value = ''; showAll = false; drawTest(); };
+    answer.oninput = () => {
+      if (trial && !rows.has(trial.x)) $('warning').textContent = '';
+      preview();
+    };
+    $('answers').onclick = e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-more')) { showAll = !showAll; drawTest(); return; }
+      answer.value = button.dataset.value; answer.oninput(); answer.focus();
+    };
+    $('pages').onclick = e => {
+      if (!e.target.dataset.page) return;
+      page += Number(e.target.dataset.page); drawTable();
+    };
+    $('form').onsubmit = e => {
+      e.preventDefault();
+      if (!trial || rows.has(trial.x)) return;
+      if (!validY(answer.value.trim())) { $('warning').textContent = 'Enter a whole number within safe integer precision.'; return; }
+      pairsBox.value = (pairsBox.value.trimEnd() + '\n' + trial.x + ' = ' + Number(answer.value)).trimStart();
+      update();
+      pairsBox.scrollTop = pairsBox.scrollHeight;
+      answer.focus();
+    };
+    $('save').onclick = () => {
+      saveFile('rule-detective.json', JSON.stringify({
+        library: library.value, inputDomain: [0,MAX], examples: [...rows],
+        recommendation: best && {x: best.x, expectedBits: best.gain},
+        testInput: trial ? trial.x : null,
+        matches: matches.map(m => ({rule: m.label, aliases: m.aliases, result: trial ? m.values[trial.x] : null}))
+      }, null, 2), 'application/json');
+    };
+    update();
+    return () => {};
+  });
+})();
+
+</script>
+<script>
+// HumanRandom · a prequential binary prediction experiment.
+(() => {
+  'use strict';
+  // Seven contexts from no history to a suffix six decisions long. Each expert
+  // has its own score. Discount evidence so a new habit can displace an old one.
+  function session(limit=100, coin=Math.random) {
+    if (![50,100,200].includes(limit)) throw new RangeError('Choose 50, 100 or 200 trials.');
+    const rows = [];
+    const contexts = Array.from({length:7}, (_, order)=>({order,counts:new Map(),score:0}));
+    let history = '', hits = 0, pending;
+    function commit() {
+      const models = contexts.filter(m => m.order<=history.length);
+      const max = Math.max(...models.map(m=>m.score));
+      let total=0, sum=0;
+      const votes = models.map(m => {
+        const key = history.slice(history.length-m.order);
+        const [left,right] = m.counts.get(key)||[0,0];
+        const p = (right+.5)/(left+right+1);
+        const weight = Math.exp(m.score-max);
+        total += weight;
+        sum += p*weight;
+        return {m,key,p};
+      });
+      const p = sum/total;
+      const guess = Math.abs(p-.5)<1e-12 ? Number(coin()>=.5) : Number(p>.5);
+      pending = {p,guess,votes};
+    }
+    function play(bit) {
+      if (!pending) throw new Error('Round complete');
+      if (bit!==0 && bit!==1) throw new RangeError('Expected a binary choice');
+      const {p, guess, votes}=pending;
+      pending=null;
+      // Always grade the stored forecast BEFORE introducing the new observation.
+      const hit=Number(guess===bit);
+      hits+=hit;
+      const row=Object.freeze({trial:rows.length+1, bit, guess, p, hit, hits});
+      rows.push(row);
+      for(const vote of votes) {
+        const {m,key}=vote;
+        const counts = m.counts.get(key)||[0,0];
+        counts[bit]++;
+        m.counts.set(key,counts);
+        m.score = .96*m.score + Math.log(2*(bit?vote.p:1-vote.p));
+      }
+      history+=bit;
+      if(rows.length<limit) commit();
+      return row;
+    }
+    commit();
+    return {limit,play,get rows(){return rows.slice();},get hits(){return hits;},
+      get next(){return pending && {p:pending.p,guess:pending.guess};}};
+  }
+  // P(H >= h) for a fixed, preselected number of independent fair flips.
+  // The forecast can depend on the past without affecting this reference.
+  function fairTail(n,h) {
+    if (!Number.isInteger(n)||n<0||n>200||!Number.isInteger(h)||h<0||h>n) throw new RangeError();
+    let term=2**(-n), sum=0;
+    for(let i=n;i>=h;i--) {
+      sum+=term;
+      term*=i/(n-i+1);
+    }
+    return Math.min(1,sum);
+  }
+  function csv(rows) {
+    return 'trial,choice,guess,p_right,hit,cumulative_hits\r\n'+
+      rows.map(r=>[r.trial,r.bit,r.guess,r.p.toFixed(8),r.hit,r.hits].join(',')).join('\r\n')+'\r\n';
+  }
+  if(typeof module !== 'undefined' && module.exports) {
+    module.exports={session,fairTail,csv};
+    return;
+  }
+  register('human', root => {
+    root.innerHTML=`
+      <style>
+        .hr-grid {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+        .hr-keys {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .hr-key {background:linear-gradient(#253244,#1e2939);border:1px solid #405065;box-shadow:0 5px 0 #0b111b;display:grid;justify-items:center;gap:1px;padding:19px 8px;transition:background .08s}
+        .hr-key span {font-size:2.6rem;line-height:1.2;font-weight:450}
+        .hr-key.pressed,.hr-key:active:enabled {box-shadow:0 2px 0 #0b111b;transform:translateY(3px);border-color:#bdadff;color:#d0befd}
+        .hr-key:disabled{opacity:.5}
+        .hr-round {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+        .hr-round select {width:auto}
+        .hr-keybox {padding-block:6px}
+        .hr-track {height:5px;background:#2b3644;border-radius:8px;overflow:hidden}
+        .hr-track div {height:100%;background:#ba9aff;border-radius:8px}
+        .hr-history {display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+        .hr-history span {display:grid;place-items:center;border:1px solid #354051;border-radius:6px;background:#111821;height:31px;font-weight:570;font-size:18px;line-height:1}
+        .hr-history .hr-yes {background:#273e3d;color:var(--accent);border-color:#355755}
+        .hr-history .hr-no {background:#312b48;color:#c4adff;border-color:#4a4165}
+        .hr-stat {font-size:1.25rem;letter-spacing:-.04em}
+        .hr-chart {width:100%;display:block;overflow:visible}
+        .hr-log {color:#c7d2e5;min-height:2.9em;margin-top:6px;font-size:.92rem}
+        .hr-more {margin-top:17px}
+        @media(max-width:950px){.hr-grid {grid-template-columns:100%}}
+        @media(max-width:420px){.hr-history {gap:3px}.hr-key {padding:10px 8px}}
+      </style>
+      <div class="grid hr-grid">
+        <section class="panel stack">
+          <div class="hr-round">
+            <h2>Make a choice</h2>
+            <select id="hr-length" aria-label="Round length">
+              <option value="50">50 choices</option><option value="100" selected>100 choices</option>
+              <option value="200">200 choices</option>
+            </select>
+          </div>
+          <p class="muted small">Use the arrow keys or tap a button. The predictor has already made its first guess.</p>
+          <div class="hr-keys hr-keybox">
+            <button class="hr-key" id="hr-left" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">←</span> Left</button>
+            <button class="hr-key" id="hr-right" aria-keyshortcuts="ArrowRight"><span aria-hidden="true">→</span> Right</button>
+          </div>
+          <div class="hr-log" id="hr-last" role="status"></div>
+          <div class="row between small"><strong id="hr-progress"></strong><span class="muted" id="hr-count"></span></div>
+          <div class="hr-track"><div id="hr-bar"></div></div>
+          <div class="row between small">
+            <h3>Last 20 choices</h3><span><span class="accent">Correct</span> · <span style="color:#c4adff">Missed</span></span>
+          </div>
+          <div id="hr-history" class="hr-history"></div>
+          <div class="row"><button id="hr-reset" class="btn">New round</button>
+            <button id="hr-save" class="btn ghost">Save CSV</button></div>
+        </section>
+        <section class="panel stack">
+          <div class="row between">
+            <div><div class="eyebrow">Prediction accuracy</div><div class="accent metric" id="hr-rate"></div></div>
+            <div class="chip" id="hr-score"></div>
+          </div>
+          <div id="hr-chart"></div>
+          <div class="row between small">
+            <span class="accent">━ Cumulative accuracy</span>
+            <span class="muted">┄ Chance · 50%</span>
+          </div>
+          <div class="note" id="hr-summary"></div>
+          <div class="row between">
+            <div><div class="eyebrow">Left</div><b id="hr-l" class="hr-stat"></b></div>
+            <div><div class="eyebrow">Right</div><b id="hr-r" class="hr-stat"></b></div>
+            <div><div class="eyebrow">Switched sides</div><b id="hr-switch" class="hr-stat"></b></div>
+          </div>
+        </section>
+      </div>
+      <details class="panel hr-more small muted"><summary>How does it learn?</summary>
+        <p>Seven models count how often you choose right after the previous zero through six moves. Their recent forecasting success sets their influence. The next guess is hidden until you move. A coin flip breaks ties.</p>
+        <p>At the end we compare the score with independent fair coin flips. A high score can come from a preference for one side or from repeating a pattern. A low score cannot prove randomness. Repeating until you get an impressive result changes the odds.</p>
+      </details>`;
+    const get = key=>el(root,'#hr-'+key);
+    const dir = b=>b?'right':'left';
+    const pct = p=>(p*100).toFixed(1)+'%';
+    const buttons=[get('left'),get('right')];
+    let round=session(), timer;
+    function render() {
+      const {rows,hits,limit}=round, n=rows.length, done=n===limit, last=rows[n-1];
+      const right=rows.filter(r=>r.bit===1).length;
+      const switched=rows.filter((r,i)=>i>0&&r.bit!==rows[i-1].bit).length;
+      get('length').disabled=n>0;
+      get('save').disabled=!n;
+      buttons.forEach(b=>b.disabled=done);
+      get('last').textContent = last ?
+        `${last.hit?'Correct.':'Missed.'} It guessed ${dir(last.guess)} and you chose ${dir(last.bit)}. ${done?'Round complete.':'Next guess locked.'}` :
+        'Aim to keep the predictor near or below 50% accuracy.';
+      get('progress').textContent=done?'Round complete':n?'Round in progress':'Ready';
+      get('count').textContent=n+' / '+limit;
+      get('bar').style.width=(100*n/limit)+'%';
+      get('rate').textContent=n?pct(hits/n):'—';
+      get('score').textContent=hits+' correct · '+(n-hits)+' missed';
+      get('l').textContent=n-right;
+      get('r').textContent=right;
+      get('switch').textContent=n>1?pct(switched/(n-1)):'—';
+      const recent = rows.slice(-20);
+      get('history').innerHTML=Array.from({length:20},(_,i)=>{
+        const r=recent[i];
+        if(!r) return '<span aria-hidden="true"></span>';
+        const t=`${r.trial}. Chose ${dir(r.bit)}, guessed ${dir(r.guess)}`;
+        return `<span class="hr-${r.hit?'yes':'no'}" role="img" title="${t}" aria-label="${t}">${r.bit?'→':'←'}</span>`;
+      }).join('');
+      const x=i=>44+385*i/limit, y=p=>12+142*(1-p);
+      get('chart').innerHTML=`<svg class="hr-chart" role="img" aria-label="Running accuracy over ${n} choices" viewBox="0 0 445 188">
+        <g fill="#a9b6cb" font-size="13" font-family="monospace">
+          ${[1,.75,.5,.25,0].map(p=>`<text x="36" y="${y(p)+4}" text-anchor="end">${p*100}%</text>
+            <path d="M44 ${y(p)}h385" stroke="${p===.5?'#91a3be':'#2c3744'}" stroke-dasharray="${p===.5?'5 4':'none'}"/>`).join('')}
+          ${[0,.5,1].map(p=>`<text x="${x(limit*p)}" y="178" text-anchor="middle">${limit*p}</text>`).join('')}
+        </g>
+        ${n ? `<polyline stroke="var(--accent)" stroke-width="2.3" fill="none" points="${rows.map(r=>x(r.trial)+','+y(r.hits/r.trial)).join(' ')}"/>
+          <circle cx="${x(n)}" cy="${y(hits/n)}" r="4" fill="var(--accent)"/>`:''}
+      </svg>`;
+      if(done) {
+        const tail=fairTail(n,hits);
+        const prob=tail<.0001?(100*tail).toExponential(2)+'%':(tail>.9999&&hits>0?'>99.99%':(100*tail).toFixed(2)+'%');
+        get('summary').textContent=`With ${n} independent fair flips, the chance of at least ${hits} correct predictions is ${prob}. Compare only rounds of a length chosen in advance.`;
+      } else get('summary').textContent= n<8 ? 'An even split can still be predictable. Try alternating left and right and watch the score.' :
+        `You switched sides ${switched} times in ${n-1} transitions. With independent fair flips, you would expect about ${((n-1)/2).toFixed(1)}. Wait for the final score before drawing conclusions.`;
+    }
+    function play(b) {
+      if (!round.next) return;
+      round.play(b);
+      clearTimeout(timer);
+      buttons.forEach((btn,i)=>btn.classList.toggle('pressed',b===i));
+      timer=setTimeout(()=>buttons.forEach(btn=>btn.classList.remove('pressed')),115);
+      render();
+    }
+    function keydown(e) {
+      if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||
+        e.target.closest('select,textarea,input,[contenteditable]'))return;
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      play(Number(e.key==='ArrowRight'));
+    }
+    function reset() {
+      round=session(Number(get('length').value));
+      render();
+    }
+    buttons.forEach((btn,i)=>btn.onclick=()=>play(i));
+    get('reset').onclick=reset;
+    get('length').onchange=()=>{reset();get('length').blur();};
+    get('save').onclick=()=>saveFile('HumanRandom.csv',csv(round.rows),'text/csv;charset=utf-8');
+    document.addEventListener('keydown',keydown);
+    render();
+    return ()=>{clearTimeout(timer);document.removeEventListener('keydown',keydown);};
+  });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const db = ratio => 10 * Math.log10(Math.max(1e-14, ratio));
+  const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
+  const median = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)] || 0;
+
+  // A known, deterministic reference for exercising the analysis without a mic.
+  function demo(rate = 48000, rt = 0.84) {
+    let seed = 937;
+    const noise = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 2147483648 - 1;
+    };
+    const audio = new Float32Array(3 * rate);
+    const peak = Math.round(rate * 0.3);
+    for (let i = 0; i < audio.length; i++) {
+      audio[i] = noise() * 0.0001;
+      if (i >= peak) audio[i] += noise() * 0.042 * Math.pow(10, -3 * (i - peak) / rate / rt);
+    }
+    audio[peak] = 0.88;
+    audio[peak + Math.round(0.012 * rate)] = 0.46;
+    audio[peak + Math.round(0.030 * rate)] = -0.31;
+    return audio;
+  }
+
+  // Two cascaded band-pass biquads. Q compensates for the second pass at
+  // the nominal octave edges. The bands are approximate, especially near Nyquist.
+  function octave(samples, rate, hz) {
+    const w = 2 * Math.PI * hz / rate;
+    const q = Math.sqrt(2 * (Math.SQRT2 - 1));
+    const alpha = Math.sin(w) / (2 * q);
+    const b = alpha / (1 + alpha);
+    const a1 = 2 * Math.cos(w) / (1 + alpha);
+    const a2 = (alpha - 1) / (1 + alpha);
+    let src = samples;
+    for (let pass = 0; pass < 2; pass++) {
+      const y = new Float32Array(src.length);
+      for (let i = 2; i < y.length; i++) {
+        y[i] = b * (src[i] - src[i-2]) + a1 * y[i-1] + a2 * y[i-2];
+      }
+      src = y;
+    }
+    return src;
+  }
+
+  // A 1 ms grid keeps the regression independent of the file sample rate.
+  function decay(samples, rate, peak, hz = 0) {
+    const width = Math.round(rate / 1000);
+    const dt = width / rate;
+    const start = Math.max(0, peak - width * 3);
+    const t0 = (start - peak) / rate;
+    const power = [];
+    let highest = 0;
+    for (let i = start; i + width <= samples.length; i += width) {
+      let sum = 0;
+      for (let j = i; j < i + width; j++) sum += samples[j] ** 2;
+      power.push(sum / width);
+      highest = Math.max(highest, sum / width);
+    }
+    const tail = Math.min(Math.ceil(0.25 / dt), Math.floor(power.length / 5));
+    const floor = Math.max(median(power.slice(-tail)), highest * 1e-12, 1e-20);
+    const range = Math.max(0, db(highest / floor));
+    const result = { t0, dt, range, curve: [], fit: null };
+    const fail = reason => ({ ...result, reason });
+    if (range < 35) return fail('The tail is too loud relative to the clap for a 20 dB fit.');
+    const smooth = power.map((_, i) => {
+      let total = 0;
+      const lo = Math.max(i - 5, 0), hi = Math.min(i + 6, power.length);
+      for (let j = lo; j < hi; j++) total += power[j];
+      return total / (hi - lo);
+    });
+    // Stop at the first sustained approach to the noise floor.
+    let cut = smooth.length - tail, below = 0;
+    for (let i = Math.ceil(0.015 / dt); i < smooth.length; i++) {
+      below = smooth[i] <= 2 * floor ? below + 1 : 0;
+      if (below >= 12) { cut = Math.min(cut, i - below + 1); break; }
+    }
+    let energy = 0;
+    for (let i = cut - 1; i >= 0; i--) {
+      energy += power[i] - floor;
+      result.curve[i] = Math.max(energy, result.curve[i+1] || 0);
+    }
+    const initial = result.curve[0];
+    if (!(initial > 0)) return fail('No decay found above the background.');
+    const curve = result.curve = result.curve.map(e => db(e / initial));
+    const begin = curve.findIndex(d => d <= -5);
+    const end = curve.findIndex(d => d <= -25);
+    if (begin < 0 || end < 0 || (end - begin) * dt < Math.max(0.015, hz ? 5 / hz : 0)) {
+      return fail('There is too little measurable decay. Record a longer, clearer tail.');
+    }
+    if (db(smooth[end] / floor) < 10) return fail('The end of the fit is too close to the noise floor.');
+    const mid = (begin + end) / 2;
+    let mean = 0, xx = 0, xy = 0, yy = 0;
+    for (let i = begin; i <= end; i++) mean += curve[i];
+    mean /= end - begin + 1;
+    for (let i = begin; i <= end; i++) {
+      const x = (i - mid) * dt, y = curve[i] - mean;
+      xx += x*x; xy += x*y; yy += y*y;
+    }
+    const slope = xy / xx;
+    const r2 = clamp(xy * xy / (xx * yy), 0, 1);
+    if (!(slope < 0 && r2 >= 0.94)) return fail('Uneven decay. Try one isolated handclap in a quieter room.');
+    const intercept = mean - slope * (t0 + mid * dt);
+    result.fit = { rt60: -60 / slope, r2, slope, intercept, from: t0 + begin * dt, to: t0 + end * dt };
+    return result;
+  }
+
+  function reflections(x, rate, peak) {
+    const step = Math.max(1, Math.round(rate / 2000));
+    const peaks = [];
+    for (let i = peak; i + step < x.length && i < peak + 0.085 * rate; i += step) {
+      let pos = i;
+      for (let j = i + 1; j < i + step; j++) if (Math.abs(x[j]) > Math.abs(x[pos])) pos = j;
+      peaks.push({ pos, mag: Math.abs(x[pos]) });
+    }
+    const found = [];
+    for (let i = 1; i < peaks.length - 1; i++) {
+      const { pos, mag } = peaks[i];
+      const delay = (pos - peak) / rate;
+      if (delay < 0.003 || delay > 0.08 || mag < peaks[i-1].mag || mag < peaks[i+1].mag) continue;
+      const around = peaks.slice(Math.max(0,i-10), i+11).map(p => p.mag);
+      const relative = db((mag / x[peak]) ** 2);
+      if (mag < 3 * median(around) || relative < -30) continue;
+      found.push({ ms: delay * 1000, extraMetres: delay * 343, relativeDb: relative });
+    }
+    const best = [];
+    for (const p of found.sort((a,b) => b.relativeDb - a.relativeDb)) {
+      if (best.length >= 5) break;
+      if (best.every(q => Math.abs(q.ms - p.ms) > 2.5)) best.push(p);
+    }
+    return best.sort((a,b) => a.ms - b.ms);
+  }
+
+  function analyze(input, rate) {
+    if (!Number.isFinite(rate) || rate < 8000 || rate > 192000) throw Error('Use a sample rate from 8 to 192 kHz.');
+    const seconds = input.length / rate;
+    if (seconds < 0.4 || seconds > 30) throw Error('Choose a recording between 0.4 and 30 seconds long.');
+    const x = new Float32Array(input.length);
+    let dc = 0, clipped = 0, peak = 0, energy = 0;
+    for (const n of input) {
+      if (!Number.isFinite(n)) throw Error('The recording contains invalid samples.');
+      dc += n;
+      if (Math.abs(n) >= 0.9999) clipped++;
+    }
+    dc /= input.length;
+    for (let i = 0; i < x.length; i++) {
+      x[i] = input[i] - dc;
+      energy += x[i] ** 2;
+      if (Math.abs(x[i]) > Math.abs(x[peak])) peak = i;
+    }
+    const maximum = Math.abs(x[peak]);
+    if (maximum < 0.00001) throw Error('The recording is silent or too faint. Try a stronger clap.');
+    if (x.length - peak < 0.3 * rate) throw Error('The peak is near the end. Leave several seconds after the clap.');
+    const warnings = [];
+    const wide = decay(x, rate, peak);
+    let reject = '';
+    if (clipped) warnings.push('Possible clipping at full scale. Move the microphone farther away.');
+    if (clipped >= 3) reject = 'The recording appears overloaded. Reduce the recording level and retry.';
+    else if (db(maximum ** 2 * x.length / energy) < 14) reject = 'No clear impulse. Choose a recording of one isolated clap.';
+    else {
+      for (let i = 0; i < x.length; i++) {
+        if (Math.abs(i - peak) > rate * 0.12 && Math.abs(x[i]) > maximum * 0.45) {
+          reject = 'Several strong peaks detected. Trim the recording to one clap.';
+          break;
+        }
+      }
+    }
+    if (reject) { wide.fit = null; wide.reason = reject; }
+    if (wide.reason) warnings.push(wide.reason);
+    if (peak < 0.05 * rate) warnings.push('Little lead-in. Leave some quiet before the clap next time.');
+    if (wide.fit && seconds - peak / rate < wide.fit.rt60 + 0.25) {
+      warnings.push('The recording may end during the decay. Repeat with a longer tail.');
+    }
+    const bands = [];
+    if (wide.fit) {
+      // Include a short lead-in for the filters and keep long clips inexpensive.
+      const lo = Math.max(0, peak - Math.floor(rate * 0.1));
+      const section = x.subarray(lo);
+      for (const hz of [125,250,500,1000,2000,4000]) {
+        if (hz * Math.SQRT2 >= rate / 2) continue;
+        const band = decay(octave(section, rate, hz), rate, peak - lo, hz);
+        bands.push({ hz, fit: band.fit, reason: band.reason || null });
+      }
+    }
+    return {
+      seconds, rate, peakSeconds: peak / rate, peakDbfs: db(maximum ** 2),
+      clipped, rangeDb: wide.range, fit: wide.fit, bands, warnings,
+      reflections: wide.fit ? reflections(x,rate,peak) : [],
+      plot: { x, peak, maximum, ...wide }
+    };
+  }
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { demo, analyze };
+    return;
+  }
+
+  function draw(canvas, result) {
+    const { x, peak, maximum, curve, dt, t0 } = result.plot;
+    const { rate, fit } = result;
+    const W = Math.floor(canvas.getBoundingClientRect().width);
+    if (!W) return;
+    const H = 238, dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W*dpr);
+    canvas.height = Math.round(H*dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const css = getComputedStyle(canvas);
+    const color = key => css.getPropertyValue('--'+key).trim();
+    const accent = color('accent'), warm = color('warm'), muted = color('muted');
+    const left = 33, right = W-14, top = 84, bottom = H-25;
+    const length = right-left;
+    const span = fit ? 1.1 * fit.rt60 : clamp(curve.length*dt, 0.4, (x.length-peak)/rate);
+    const xAt = sec => left + sec * length / span;
+    const yAt = d => top - (bottom - top) * d / 60;
+    const line = (a,b,c,d,stroke) => {
+      ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d);
+      ctx.strokeStyle = stroke; ctx.stroke();
+    };
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = muted;
+    ctx.fillText('Signal', 0, 11);
+    ctx.textAlign = 'right';
+    ctx.fillText('Peak at '+result.peakSeconds.toFixed(3)+' s',W-1,11);
+    const start = Math.max(0,peak - Math.round(span*rate*0.08));
+    const end = Math.min(x.length,peak + Math.round(span*rate));
+    const step = (end - start)/W;
+    ctx.beginPath();
+    for (let i=0; i<W; i++) {
+      let min=0, max=0;
+      for (let j=start+Math.floor(i*step); j<start+Math.floor((i+1)*step); j++) {
+        min = Math.min(min,x[j]); max = Math.max(max,x[j]);
+      }
+      // Square root display reveals quiet late arrivals alongside the direct impulse.
+      ctx.moveTo(i+0.5,42-24*Math.sqrt(max/maximum));
+      ctx.lineTo(i+0.5,42+24*Math.sqrt(-min/maximum)+0.5);
+    }
+    ctx.strokeStyle = accent; ctx.stroke();
+    for (let d=0; d>=-60; d-=15) {
+      line(left,yAt(d),right,yAt(d),color('line'));
+      ctx.fillText(d === 0 ? 'dB' : String(d),left-8,yAt(d)+4);
+    }
+    const ticks = W < 370 ? 2 : 4;
+    for (let i=0; i<=ticks; i++) {
+      const t = span*i/ticks;
+      ctx.textAlign = i === ticks ? 'right' : i === 0 ? 'left' : 'center';
+      ctx.fillText(t.toFixed(2)+' s',xAt(t),H-5);
+    }
+    if (!curve.length) {
+      ctx.textAlign='center';
+      ctx.fillText('No clear decay',left+length/2,yAt(-30)-6);
+      return;
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left,top,length,bottom-top); ctx.clip();
+    if (fit) {
+      ctx.globalAlpha = 0.12; ctx.fillStyle = accent;
+      ctx.fillRect(xAt(fit.from),top,(fit.to-fit.from)*length/span,bottom-top);
+      ctx.globalAlpha = 1;
+    }
+    ctx.beginPath();
+    curve.forEach((d,i) => ctx.lineTo(xAt(t0+i*dt),yAt(d)));
+    ctx.lineWidth=2; ctx.strokeStyle=accent; ctx.stroke();
+    if (fit) {
+      ctx.setLineDash([5,4]); ctx.lineWidth = 1.5;
+      line(left,yAt(fit.intercept),right,yAt(fit.intercept+fit.slope*span),warm);
+    }
+    ctx.restore();
+  }
+
+  register('room', root => {
+    root.innerHTML = `
+      <style>
+        .rf-layout .rf-drop{display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:center;padding:24px 12px;background:var(--bg);color:var(--text);border:1px dashed var(--muted);border-radius:12px;width:100%;text-align:center;white-space:normal}
+        .rf-layout .rf-drop:hover,.rf-layout .rf-over{border-color:var(--accent);color:var(--accent)}
+        .rf-layout canvas{width:100%;height:238px;display:block}
+        .rf-layout .rf-band{display:grid;grid-template-columns:4.25em 1fr 4.8em;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+        .rf-layout .rf-bar{display:block;height:7px;border-radius:5px;background:var(--line);overflow:hidden}
+        .rf-layout .rf-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+        .rf-layout .rf-plot-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+        .rf-layout .rf-bands{display:grid;gap:11px}
+        .rf-layout .rf-name{overflow-wrap:anywhere}
+        .rf-layout .rf-amber{color:var(--warm)}
+        .rf-layout .panel{min-width:0}
+      </style>
+      <div class="rf-layout stack">
+        <div class="grid asym">
+          <section class="panel stack">
+            <div class="row between"><h2>Clap recording</h2><span class="chip" data-mode>Demo</span></div>
+            <button type="button" class="rf-drop" data-open>
+              <svg width="35" height="32" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+                <path d="M2 14v4m6-8v12m6-20v28m6-22v16m6-13v10m6-8v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <strong>Choose or drop audio</strong>
+              <span class="small muted">WAV, MP3 or browser audio · up to 30 s</span>
+            </button>
+            <input type="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.webm" hidden data-file>
+            <div class="row">
+              <button class="btn primary grow" data-mic>Record 5 s</button>
+              <button class="btn" data-demo>Load demo</button>
+            </div>
+            <div class="small rf-name" data-status role="status"></div>
+            <div class="note small">
+              Wait one second, clap once, then stay quiet while the sound fades. Leave space between your hands and the mic.
+              <br><br>Audio stays in this tab. Recording ends automatically.
+            </div>
+          </section>
+          <section class="panel stack">
+            <div class="rf-plot-head">
+              <div>
+                <div class="eyebrow">Estimated RT60</div>
+                <div class="metric" data-time>—</div>
+              </div>
+              <div class="small muted" data-fit></div>
+              <button class="btn" data-export>Save JSON</button>
+            </div>
+            <div>
+              <canvas data-graph role="img" aria-label="Clap waveform and decay level in decibels over time after the peak"></canvas>
+              <div class="row small">
+                <span class="accent">━ Measured decay</span>
+                <span class="rf-amber" data-line>┄ T20 fit</span>
+              </div>
+            </div>
+            <div class="small" data-warn></div>
+          </section>
+        </div>
+        <div class="grid">
+          <section class="panel stack">
+            <h2>Decay by frequency</h2>
+            <div data-bands class="rf-bands small"></div>
+            <div class="small muted">Approximate octave bands. A dash means the band had too little clean decay for a reliable fit.</div>
+          </section>
+          <section class="panel stack">
+            <h2>Possible early reflections</h2>
+            <div data-peaks></div>
+            <div class="small muted">Extra path length assumes 343 m/s. The clap itself can create secondary peaks. These delays cannot locate a wall.</div>
+          </section>
+        </div>
+        <details class="panel small">
+          <summary>Reading the results</summary>
+          <p>The shaded interval covers a 20 dB drop from −5 to −25 dB. The dashed line extends that slope. RT60 estimates the time a sound takes to decay by 60 dB at that rate. R² describes how straight the fit is.</p>
+          <p>The upper trace uses square-root amplitude to reveal quieter arrivals. The lower trace shows the remaining signal energy after background correction.</p>
+          <p>Use one unprocessed clap, preferably a WAV. The browser decodes the first channel. Filtering, microphone gain changes and noise suppression can distort the result. Compare repeated takes from the same location. This is an exploratory estimate.</p>
+        </details>
+      </div>`;
+
+    const get = key => el(root,'[data-'+key+']');
+    const mic = get('mic'), load = get('open'), file = get('file'), sample = get('demo');
+    const status = get('status'), graph = get('graph');
+    let current, name, source, disposed = false, active = null;
+    const micAvailable = !!navigator.mediaDevices?.getUserMedia && !!window.MediaRecorder;
+    const setBusy = (busy, recording = false) => {
+      load.disabled = file.disabled = sample.disabled = busy;
+      mic.disabled = !micAvailable || (busy && !recording);
+      mic.textContent = recording ? 'Cancel recording' : micAvailable ? 'Record 5 s' : 'Mic unavailable';
+    };
+
+    function show(signal, rate, kind, title) {
+      current = analyze(signal, rate);
+      name = title;
+      source = kind;
+      const { seconds, fit, rangeDb, warnings, bands, reflections: peaks } = current;
+      get('mode').textContent = kind;
+      status.textContent = title+' · '+seconds.toFixed(2)+' s · '+rate/1000+' kHz';
+      get('time').textContent = fit ? fit.rt60.toFixed(2)+' s' : '—';
+      get('fit').innerHTML = (fit ? 'T20 · R² '+fit.r2.toFixed(3)+'<br>' : '')+Math.round(rangeDb)+' dB peak to tail';
+      get('line').hidden = !fit;
+      get('warn').innerHTML = warnings.length
+        ? '<div class="rf-amber">'+esc(warnings.join(' '))+'</div>'
+        : kind === 'Demo' ? 'Reference decay of 0.84 s with peaks at 12 and 30 ms.'
+        : '<span class="muted">Allow for variation between claps. Check a second take.</span>';
+      const longest = Math.max(0.01,...bands.map(b => b.fit?.rt60 || 0));
+      get('bands').innerHTML = bands.map(b =>
+        `<div class="rf-band" title="${esc(b.reason || '')}">
+          <span>${b.hz} Hz</span>
+          <span class="rf-bar"><i style="width:${100*(b.fit?.rt60 || 0)/longest}%"></i></span>
+          <span style="text-align:right">${b.fit ? b.fit.rt60.toFixed(2)+' s' : '—'}</span>
+        </div>`
+      ).join('') || '<span class="muted">No usable broadband fit.</span>';
+      get('peaks').innerHTML = peaks.length
+        ? '<div class="tablewrap"><table><thead><tr><th>Delay</th><th>Extra path</th><th>Level</th></tr></thead><tbody>'+
+          peaks.map(p => `<tr><td>${p.ms.toFixed(1)} ms</td><td>${p.extraMetres.toFixed(2)} m</td><td>${p.relativeDb.toFixed(1)} dB</td></tr>`).join('')+
+          '</tbody></table></div>'
+        : '<span class="muted">No distinct candidates in the 3–80 ms window.</span>';
+      draw(graph,current);
+    }
+
+    const startDemo = () => show(demo(),48000,'Demo','Generated impulse');
+    const showError = message => {
+      if (!disposed) status.textContent = message+' Still showing '+name+'.';
+    };
+    async function loadClip(blob, kind, title) {
+      if (disposed || load.disabled) return;
+      setBusy(true);
+      status.textContent = 'Reading the first audio channel…';
+      try {
+        if (blob.size > 32 * 1024 * 1024) throw Error('Choose a file under 32 MiB.');
+        let decoded;
+        try {
+          const decoder = new OfflineAudioContext(1,1,48000);
+          decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+        } catch {
+          throw Error('Cannot read this format. Try a PCM WAV file.');
+        }
+        if (!disposed) show(decoded.getChannelData(0),decoded.sampleRate,kind,title);
+      } catch (err) { showError(err.message); }
+      finally { if (!disposed) setBusy(false); }
+    }
+    function cancel() {
+      if (!active) return;
+      const recording = active;
+      active = null;
+      clearInterval(recording.timer);
+      recording.stream?.getTracks().forEach(track => track.stop());
+      if (recording.recorder?.state === 'recording') recording.recorder.stop();
+      if (!disposed) setBusy(false);
+    }
+    async function record() {
+      if (active) {
+        cancel();
+        showError('Recording cancelled.');
+        return;
+      }
+      const capture = active = {};
+      setBusy(true,true);
+      status.textContent = 'Waiting for microphone access…';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount:1, echoCancellation:false, autoGainControl:false, noiseSuppression:false }
+        });
+        if (active !== capture || disposed) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        capture.stream = stream;
+        const recorder = capture.recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+        recorder.onerror = () => {
+          if (active !== capture) return;
+          cancel();
+          showError('Recording failed. Try uploading a WAV.');
+        };
+        recorder.onstop = () => {
+          if (active !== capture || disposed) return;
+          cancel();
+          loadClip(new Blob(chunks,{type:recorder.mimeType}),'Microphone','Microphone take');
+        };
+        recorder.start();
+        const start = performance.now();
+        status.textContent = 'Recording · wait a moment…';
+        capture.timer = setInterval(() => {
+          const elapsed = (performance.now() - start) / 1000;
+          if (elapsed >= 5) {
+            clearInterval(capture.timer);
+            if (recorder.state === 'recording') recorder.stop();
+            stream.getTracks().forEach(track => track.stop());
+          } else if (elapsed >= 1) {
+            status.textContent = elapsed < 2 ? 'Clap once now!' : 'Stay quiet · '+Math.ceil(5-elapsed)+' s remaining';
+          }
+        },100);
+      } catch {
+        if (capture !== active) return;
+        cancel();
+        showError('Mic unavailable. Check permissions or open a recording.');
+      }
+    }
+
+    mic.addEventListener('click',record);
+    sample.addEventListener('click',startDemo);
+    load.addEventListener('click',() => file.click());
+    file.addEventListener('change',() => {
+      const first = file.files[0];
+      if (first) loadClip(first,'File',first.name);
+      file.value = '';
+    });
+    load.addEventListener('dragover',event => {
+      event.preventDefault();
+      if (!load.disabled) load.classList.add('rf-over');
+    });
+    load.addEventListener('dragleave',() => load.classList.remove('rf-over'));
+    load.addEventListener('drop',event => {
+      event.preventDefault();
+      load.classList.remove('rf-over');
+      const first = event.dataTransfer.files[0];
+      if (first) loadClip(first,'File',first.name);
+    });
+    get('export').addEventListener('click',() => {
+      const {plot,...data} = current;
+      const report = {source,name,method:'Noise-corrected Schroeder T20',...data};
+      saveFile('room-fingerprint.json',JSON.stringify(report,null,2),'application/json');
+    });
+    const observer = new ResizeObserver(() => { if (current && !disposed) draw(graph,current); });
+    observer.observe(graph);
+    setBusy(false);
+    startDemo();
+    const hide = () => { if (active) { cancel(); showError('Recording stopped.'); } };
+    window.addEventListener('pagehide',hide);
+    const onVisibility = () => { if (document.hidden) hide(); };
+    document.addEventListener('visibilitychange',onVisibility);
+    return () => {
+      disposed = true;
+      cancel();
+      observer.disconnect();
+      window.removeEventListener('pagehide',hide);
+      document.removeEventListener('visibilitychange',onVisibility);
+      current = null;
+    };
+  });
+})();
+
+</script>
+<script>
+// BugShrinker · offline delta debugging for text
+(() => {
+  'use strict';
+
+  // A normal JSON.parse keeps only the last value of a repeated property.
+  // Check the syntax first, then read the original keys in each object scope.
+  function duplicateKey(text, target = null) {
+    try { JSON.parse(text); } catch { return null; }
+    const tokens = /"(?:\\[\s\S]|[^"\\])*"\s*:?|[{}]/g;
+    const stack = [];
+    let match;
+    while ((match = tokens.exec(text)) !== null) {
+      const token = match[0];
+      if (token === '{') stack.push(new Set());
+      else if (token === '}') stack.pop();
+      else if (token.endsWith(':')) {
+        const name = JSON.parse(token.slice(0, -1));
+        const keys = stack[stack.length - 1];
+        if (keys.has(name) && (target === null || name === target)) return name;
+        keys.add(name);
+      }
+    }
+    return null;
+  }
+
+  function condition(mode, text, literals) {
+    if (mode === 'json') {
+      const name = duplicateKey(text);
+      if (name === null) throw new Error('Use valid JSON with a repeated key in the same object.');
+      return {
+        label: 'Repeated key ' + JSON.stringify(name),
+        test: value => duplicateKey(value, name) !== null
+      };
+    }
+    if (literals.length > 100000) throw new Error('Use shorter fragments.');
+    const required = [...new Set(literals.split(/\r?\n/).filter(Boolean))];
+    if (!required.length) throw new Error('Enter at least one fragment to keep.');
+    if (required.length > 64) throw new Error('Use up to 64 different fragments.');
+    return {
+      label: required.length + (required.length === 1 ? ' required fragment' : ' required fragments'),
+      test: value => required.every(fragment => value.includes(fragment))
+    };
+  }
+
+  // Yield after each attempt so the page can redraw or cancel between tests.
+  // Once a pass fails at full granularity we have tried every single deletion.
+  function* minimize(text, test, unit = 'both', budget = 1000) {
+    if (!Number.isInteger(budget) || budget < 1) throw new Error('Invalid test budget.');
+    if (!['lines', 'characters', 'both'].includes(unit)) throw new Error('Unknown unit.');
+    if (!test(text)) throw new Error('The original input must contain every required fragment.');
+    let checks = 1, cuts = 0;
+    const phases = unit === 'both' ? ['lines', 'characters'] : [unit];
+    for (const phase of phases) {
+      let items = phase === 'lines' ? text.match(/[^\n]*\n|[^\n]+$/g) || [] : Array.from(text);
+      let divisions = 2;
+      while (items.length) {
+        const parts = Math.min(divisions, items.length);
+        let reduced = false;
+        for (let i = 0; i < parts; i++) {
+          if (checks >= budget) return {text, checks, cuts, phase, complete: false};
+          const start = Math.floor(i * items.length / parts);
+          const end = Math.floor((i + 1) * items.length / parts);
+          const candidate = items.slice(0, start).concat(items.slice(end));
+          const value = candidate.join('');
+          checks++;
+          if (test(value)) {
+            text = value;
+            items = candidate;
+            cuts++;
+            reduced = true;
+            divisions = Math.max(2, parts - 1);
+          }
+          yield {text, checks, cuts, phase, reduced};
+          if (reduced) break;
+        }
+        if (!reduced) {
+          if (parts === items.length) break;
+          divisions = Math.min(parts * 2, items.length);
+        }
+      }
+    }
+    return {text, checks, cuts, phase: phases[phases.length - 1], complete: true};
+  }
+
+  const examples = {
+    json: [
+      '{', '  "batch": "MON-4726",', '  "warehouse": "Laval",',
+      '  "sku": "CP-389",', '  "quantity": 24,', '  "fragile": false,',
+      '  "destination": "Receiving",', '  "sku": "CP-890"', '}'
+    ].join('\n'),
+    text: [
+      '16:02:30  Session started', '16:02:32  Loaded 42 records',
+      '16:02:33  Picking order 381', '16:02:34  Queue paused',
+      '16:02:35  RETRY delivery', '16:02:38  Queue resumed',
+      '16:02:39  DUPLICATE shipment', '16:02:40  Session stopped'
+    ].join('\n')
+  };
+
+  if (typeof module === 'object' && module.exports) {
+    module.exports = {duplicateKey, condition, minimize, examples};
+    return;
+  }
+
+  register('bugs', root => {
+    root.innerHTML = `
+      <style>
+        .bs-ui textarea{display:block;width:100%;resize:vertical;font-size:13px;line-height:1.55}
+        .bs-ui .bs-code{min-height:11rem;white-space:pre-wrap;overflow-wrap:anywhere}
+        .bs-ui .bs-control{flex:1 1 9rem;min-width:0}
+        .bs-ui .bs-control>*{width:100%;margin-top:6px}
+        .bs-ui .bs-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .bs-ui .bs-monitor{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem}
+        .bs-ui .bs-monitor>div{min-width:0}
+        .bs-ui .bs-graph{flex:1 1 100px;min-width:60px;height:60px;overflow:visible}
+        .bs-ui .bs-status{min-height:2.9em;overflow-wrap:anywhere}
+        .bs-ui [hidden]{display:none!important}
+      </style>
+      <div class="bs-ui grid">
+        <section class="panel stack">
+          <div class="row between">
+            <h2>Starting input</h2>
+            <div class="bs-actions">
+              <button class="btn ghost" id="bs-demo">Example</button>
+              <button class="btn" id="bs-open">Open file</button>
+              <input hidden type="file" id="bs-file" accept="text/*,.json,.log,.csv">
+            </div>
+          </div>
+          <textarea id="bs-source" class="bs-code mono" rows="9" aria-label="Original text" spellcheck="false"></textarea>
+          <label class="stack" style="gap:6px">Condition to preserve
+            <select id="bs-mode">
+              <option value="json">Duplicate JSON key</option>
+              <option value="text">Required text fragments</option>
+            </select>
+          </label>
+          <div class="muted small" id="bs-help"></div>
+          <textarea id="bs-required" aria-label="Required fragments, one per line" class="mono" spellcheck="false" rows="3" hidden>RETRY
+DUPLICATE</textarea>
+          <div class="row">
+            <label class="bs-control">Reduce by
+              <select id="bs-unit">
+                <option value="both">Lines, then characters</option>
+                <option value="lines">Lines only</option>
+                <option value="characters">Characters only</option>
+              </select>
+            </label>
+            <label class="bs-control">Test budget
+              <input id="bs-budget" type="number" inputmode="numeric" value="1000" min="1" max="20000" step="1">
+            </label>
+          </div>
+          <div class="bs-actions">
+            <button class="btn primary grow" id="bs-run">Shrink input</button>
+            <button class="btn" id="bs-stop" hidden>Cancel</button>
+          </div>
+        </section>
+        <section class="panel stack">
+          <div class="row between"><h2>Smallest found</h2><span class="chip" id="bs-badge">Ready</span></div>
+          <div class="bs-monitor">
+            <div><div class="eyebrow">Removed</div><div id="bs-percent" class="metric accent">—</div></div>
+            <svg class="bs-graph" aria-label="Input size over successive tests" role="img" viewBox="0 0 240 60" preserveAspectRatio="none">
+              <path d="M0 3H240M0 30H240M0 57H240" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>
+              <path id="bs-area" fill="var(--accent)" opacity=".12"/>
+              <path id="bs-line" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <div class="row between small mono muted"><span id="bs-length"></span><span id="bs-checks"></span></div>
+          <textarea readonly id="bs-result" class="bs-code mono" rows="7" aria-label="Reduced input" placeholder="Run the reducer to see which parts survive." spellcheck="false"></textarea>
+          <div id="bs-status" role="status" class="bs-status small muted"></div>
+          <div class="bs-actions">
+            <button class="btn" id="bs-copy" disabled>Copy result</button>
+            <button class="btn" id="bs-save" disabled>Save file</button>
+          </div>
+          <div class="note small">A complete run checks every remaining single deletion. Smaller results may still exist if you remove several parts together. The Python companion can test a local program.</div>
+        </section>
+      </div>`;
+    const find = name => el(root, '#bs-' + name);
+    const source = find('source'), mode = find('mode'), budget = find('budget');
+    const output = find('result'), required = find('required'), status = find('status');
+    const number = x => x.toLocaleString('en-US');
+    const length = text => Array.from(text).length;
+    const maxChars = 100000;
+    const locks = ['source', 'mode', 'budget', 'required', 'unit', 'run', 'open', 'demo'];
+    let timer, task = null, generation = 0, alive = true;
+    function active(busy) {
+      locks.forEach(name => { find(name).disabled = busy; });
+      find('stop').hidden = !busy;
+      find('run').textContent = busy ? 'Shrinking…' : 'Shrink input';
+    }
+    function note(message, error = false) {
+      status.textContent = message;
+      status.classList.toggle('error', error);
+    }
+    function reset() {
+      generation++;
+      required.hidden = mode.value === 'json';
+      find('help').textContent = required.hidden
+        ? 'Keep valid JSON with the first repeated key found in one object. Values may change.'
+        : 'Keep every fragment anywhere in the text. Enter one per line. Case and spaces count.';
+      output.value = '';
+      find('save').disabled = find('copy').disabled = true;
+      find('percent').textContent = '—';
+      find('checks').textContent = '0 tests';
+      find('badge').textContent = 'Ready';
+      find('length').textContent = source.value.length <= maxChars
+        ? number(length(source.value)) + ' characters' : 'Input too long';
+      find('line').removeAttribute('d');
+      find('area').removeAttribute('d');
+      note('Try the example, paste text or open a UTF-8 file. Input stays on this device.');
+    }
+    function demo() { source.value = examples[mode.value]; required.value = 'RETRY\nDUPLICATE'; reset(); }
+    function paint(state) {
+      const {points, initial, limit} = task;
+      const size = points[points.length - 1][1];
+      const percent = initial ? 100 * (initial - size) / initial : 0;
+      find('percent').textContent = (Math.floor(percent * 10) / 10) + '%';
+      find('length').textContent = number(initial) + ' → ' + number(size) + ' characters';
+      find('checks').textContent = number(state.checks) + ' / ' + number(limit) + ' tests';
+      output.value = state.text;
+      let d = 'M0 3';
+      for (const [i, count] of points) {
+        d += ' H' + (240 * i / state.checks).toFixed(2) + ' V' + (3 + 54 * (1 - count / initial)).toFixed(2);
+      }
+      find('line').setAttribute('d', d + ' H240');
+      find('area').setAttribute('d', d + ' H240 V60 H0 Z');
+    }
+    function finish(state, stopped = false) {
+      clearTimeout(timer);
+      paint(state);
+      const complete = !stopped && state.complete;
+      find('badge').textContent = stopped ? 'Cancelled' : complete ? 'Complete' : 'Budget reached';
+      const noun = state.phase === 'lines' ? 'line' : 'character';
+      note(task.label + ' preserved. ' + (complete
+        ? 'Every remaining ' + noun + ' is necessary for this result.'
+        : 'Kept the best result so far. Single deletions remain unchecked.'));
+      task = null;
+      active(false);
+      find('save').disabled = find('copy').disabled = false;
+    }
+    function batch() {
+      const end = performance.now() + 12;
+      do {
+        const next = task.steps.next();
+        if (next.done) { finish(next.value); return; }
+        const state = task.latest = next.value;
+        if (state.reduced) task.points.push([state.checks, length(state.text)]);
+      } while (performance.now() < end);
+      paint(task.latest);
+      note(task.label + ' · Testing ' + task.latest.phase);
+      timer = setTimeout(batch, 10);
+    }
+    find('run').onclick = () => {
+      reset();
+      const text = source.value;
+      const limit = budget.valueAsNumber;
+      if (!budget.checkValidity() || !Number.isInteger(limit)) return note('Choose an integer budget from 1 to 20,000.', true);
+      if (!text || text.length > maxChars) return note('Use 1 to 100,000 UTF-16 code units of input.', true);
+      try {
+        const {test, label} = condition(mode.value, text, required.value);
+        const initial = length(text);
+        task = {label, limit, initial, points: [[0, initial]], latest: {text, checks: 1},
+          steps: minimize(text, test, find('unit').value, limit)};
+        active(true);
+        find('badge').textContent = 'Running';
+        batch();
+      } catch (error) {
+        task = null;
+        active(false);
+        find('badge').textContent = 'Check input';
+        note(error.message, true);
+      }
+    };
+    find('stop').onclick = () => { if (task) finish(task.latest, true); };
+    find('demo').onclick = demo;
+    find('open').onclick = () => find('file').click();
+    find('file').onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = '';
+      reset();
+      const token = generation;
+      try {
+        if (file.size > maxChars * 4) throw Error('Use a smaller text file.');
+        const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
+        if (!alive || token !== generation) return;
+        if (text.length > maxChars) throw Error('Use a file under 100,000 UTF-16 code units.');
+        source.value = text;
+        reset();
+      } catch (e) {
+        if (alive && token === generation) note('Could not open the file. Choose a smaller UTF-8 text file.', true);
+      }
+    };
+    find('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(output.value); if (alive) toast('Copied reduced input'); }
+      catch { if (alive) { output.select(); note('Text selected. Use your copy shortcut.'); } }
+    };
+    find('save').onclick = () => saveFile(mode.value === 'json' ? 'reduced.json' : 'reduced.txt',
+      output.value, mode.value === 'json' ? 'application/json' : 'text/plain');
+    for (const name of ['source', 'required', 'mode', 'unit', 'budget']) find(name).oninput = reset;
+    demo();
+    return () => { clearTimeout(timer); alive = false; task = null; };
+  });
+})();
+
+</script>
+<script>
+// Coincidence • analytic probabilities, no Monte Carlo noise.
+(() => {
+  'use strict';
+
+  const limits = { trials: 1e9, streak: 50000, birthday: 1e6 };
+  function check(value, min, max, name, integer = true) {
+    if (!Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+      throw new RangeError(`${name} must be ${integer ? 'a whole number ' : ''}between ${min} and ${max}.`);
+    }
+  }
+
+  // P(X >= k), X ~ Binomial(n, p). Sum the small tail directly.
+  function atLeast(n, p, k = 1) {
+    check(n, 0, limits.trials, 'Trials');
+    check(p, 0, 1, 'Probability', false);
+    check(k, 1, 100, 'Minimum hits');
+    if (n < k || p === 0) return 0;
+    if (p === 1) return 1;
+    if (k === 1) return -Math.expm1(n * Math.log1p(-p));
+    if (k === n) return p ** k;
+
+    // Starting in log space keeps the first relevant term representable.
+    const upper = n * p < k;
+    const start = upper ? k : k - 1;
+    let logMass = (n - start) * Math.log1p(-p) + start * Math.log(p);
+    for (let j = 1; j <= start; j++) logMass += Math.log((n - j + 1) / j);
+    let term = Math.exp(logMass);
+    let sum = term;
+    if (upper) {
+      for (let i = start; i < n; i++) {
+        term *= ((n - i) / (i + 1)) * (p / (1 - p));
+        sum += term;
+        if (term <= sum * Number.EPSILON) break;
+      }
+    } else {
+      for (let i = start; i > 0; i--) {
+        term *= (i / (n - i + 1)) * ((1 - p) / p);
+        sum += term;
+      }
+    }
+    return Math.min(1, Math.max(0, upper ? sum : 1 - sum));
+  }
+
+  // Absorb each path once, on its first run of k successes. The other
+  // states track the trailing run for paths that haven't yet succeeded.
+  function streakCurve(n, p, k) {
+    check(n, 0, limits.streak, 'Tosses');
+    check(p, 0, 1, 'Probability', false);
+    check(k, 1, 64, 'Run length');
+    const trailing = new Float64Array(k);
+    const found = new Float64Array(n + 1);
+    trailing[0] = 1;
+    let total = 0;
+    let compensation = 0;
+    for (let i = 1; i <= n; i++) {
+      const mass = p * trailing[k - 1] - compensation;
+      const next = total + mass;
+      compensation = (next - total) - mass;
+      total = next;
+      found[i] = Math.min(1, Math.max(found[i - 1], total));
+      // A failure sends all previously unabsorbed paths to state zero.
+      for (let j = k - 1; j > 0; j--) trailing[j] = p * trailing[j - 1];
+      trailing[0] = (1 - p) * (1 - found[i - 1]);
+    }
+    return found;
+  }
+
+  // P(any collision) with n independent draws from m equally likely bins.
+  function collision(n, m = 365) {
+    check(n, 0, limits.birthday, 'Group size');
+    check(m, 1, 1e6, 'Possible dates');
+    if (n < 2) return 0;
+    if (n > m) return 1;
+    let logUnique = 0;
+    for (let i = 1; i < n; i++) {
+      logUnique += Math.log1p(-i / m);
+      if (logUnique < -38) return 1; // Complement is below double precision.
+    }
+    return -Math.expm1(logUnique);
+  }
+
+  const modes = {
+    trials: {
+      name: 'Independent trials', unit: 'trials', n: 'Number of trials', k: 'Minimum hits',
+      seed: { n: 1000000, k: 1, percent: 0.0001 },
+      note: 'Each trial is independent and has the same chance of success. Choose how many hits count, in any order.'
+    },
+    streak: {
+      name: 'Streaks', unit: 'tosses', n: 'Number of tosses', k: 'Heads in a row',
+      seed: { n: 1000, k: 10, percent: 50 },
+      note: 'Tosses are independent. A run of heads can start anywhere. Overlapping runs count as one successful experiment.'
+    },
+    birthday: {
+      name: 'Birthdays', unit: 'people', n: 'People in the room',
+      seed: { n: 23, days: 365 },
+      note: 'Birthdays are independent and each date is equally likely. The same model works for other random labels.'
+    }
+  };
+
+  function calculate(mode, values, extent = 0) {
+    if (!Object.hasOwn(modes, mode)) throw new RangeError('Choose a model.');
+    const birthday = mode === 'birthday';
+    const { n, percent, days } = values;
+    const k = birthday ? 2 : values.k;
+    check(n, birthday ? 2 : 1, limits[mode], modes[mode].n);
+    if (birthday) check(days, 1, 1e6, 'Possible dates');
+    else {
+      check(percent, 0, 100, 'Chance (%)', false);
+      check(k, 1, mode === 'trials' ? 100 : 64, modes[mode].k);
+      if (k > n) throw new RangeError('Increase the number of ' + modes[mode].unit + ' to at least ' + k + '.');
+    }
+    const p = birthday ? 1 / days : percent / 100;
+    const end = Math.min(limits[mode], Math.max(n, extent || Math.max(6, Math.ceil(n * 1.5))));
+    const streaks = mode === 'streak' ? streakCurve(end, p, k) : null;
+    const chance = count => birthday ? collision(count, days)
+      : streaks ? streaks[count] : atLeast(count, p, k);
+    const fixed = birthday ? 1 / days : p ** k;
+    const any = n === k ? fixed : chance(n);
+    const impossible = !birthday && percent === 0;
+    const fixedCertain = birthday ? days === 1 : percent === 100;
+    const certain = birthday ? n > days : fixedCertain;
+    const xs = new Set([0, n, end]);
+    for (let i = 1; i <= 100; i++) {
+      xs.add(Math.round(i * end / 100));
+      xs.add(Math.round(end * (i / 100) ** 4));
+    }
+    const points = Array.from(xs).sort((a,b) => a - b).map(x => [x, x === n ? any : chance(x)]);
+    return { fixed, any, impossible, certain, fixedCertain, end, points, k, n, birthday };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { atLeast, streakCurve, collision, calculate };
+    return;
+  }
+
+  const number = n => n.toLocaleString('en-US');
+  function pct(p, impossible = false, certain = false) {
+    if (impossible) return '0%';
+    if (certain) return '100%';
+    if (p >= 0.99995) return '>99.99%';
+    if (p < 1e-302) return '<1e−300%';
+    if (p < 0.000001) return (p * 100).toExponential(2).replace('e-', 'e−') + '%';
+    return Number((p * 100).toPrecision(4)) + '%';
+  }
+  function chart({ points, n, any, end, fixed }) {
+    const x = v => 45 + 496 * v / end;
+    const y = p => 172 - 150 * p;
+    const path = points.map(([a,b]) => x(a).toFixed(2) + ',' + y(b).toFixed(2)).join(' ');
+    return `<svg class="od-plot" viewBox="0 0 554 194" aria-hidden="true">
+      <defs><linearGradient id="od-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="var(--accent)" stop-opacity=".25"/>
+        <stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/>
+      </linearGradient></defs>
+      ${[0, 0.25, 0.5, 0.75, 1].map(p => `<path d="M45 ${y(p)} H541" stroke="var(--line)"/>
+        <text x="37" y="${y(p) + 4}" text-anchor="end">${p*100}%</text>`).join('')}
+      <polygon points="${path} 541,172" fill="url(#od-fill)"/>
+      <polyline points="${path}" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M45 ${y(fixed)} H541" stroke="var(--warm)" stroke-width="1.8" stroke-dasharray="6 5"/>
+      <path d="M${x(n)} 15 V172" stroke="var(--accent)" opacity=".55" stroke-dasharray="3 4"/>
+      <circle cx="${x(n)}" cy="${y(any)}" r="9" fill="var(--accent)" opacity=".23"/>
+      <circle cx="${x(n)}" cy="${y(any)}" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+      <text x="45" y="190">0</text><text x="541" y="190" text-anchor="end">${number(end)}</text>
+    </svg>`;
+  }
+
+  register('odds', root => {
+    let mode = 'trials';
+    const state = Object.fromEntries(Object.entries(modes).map(([m, d]) => [m, { ...d.seed }]));
+    root.innerHTML = `
+      <style>
+        .od-app .od-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+        .od-app .od-tabs button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
+        .od-app .od-field { display:grid; gap:7px; }
+        .od-app .od-field input { width:100%; font-variant-numeric:tabular-nums; }
+        .od-app .od-plot { width:100%; display:block; overflow:visible; }
+        .od-app .od-plot text { font:13px ui-monospace,monospace; fill:var(--muted); }
+        .od-app .od-finds { display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+        .od-app .od-finds > div { min-width:0; }
+        .od-app .od-finds .metric { font-size:clamp(1.35rem,3vw,2.4rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.25; }
+        .od-app .od-finds .od-long { font-size:clamp(1rem,2.35vw,1.8rem); }
+        .od-app .od-key { display:flex; align-items:center; gap:7px; }
+        .od-app .od-key::before { content:''; display:block; width:16px; border-top:2px solid var(--accent); }
+        .od-app .od-fix::before { border-top:2px dashed var(--warm); }
+        .od-app .od-slider { width:100%; accent-color:var(--accent); cursor:pointer; padding:0; }
+        .od-app [hidden] { display:none; }
+        @media(max-width:560px) {
+          .od-app .od-plot text { font-size:16px; }
+          .od-app .od-tabs button { padding:8px; font-size:12px; }
+          .od-app .od-finds { gap:8px; }
+        }
+      </style>
+      <div class="stack od-app">
+        <div class="od-tabs" role="group" aria-label="Probability model">
+          ${Object.entries(modes).map(([key, item]) => `<button class="btn" data-mode="${key}">${item.name}</button>`).join('')}
+        </div>
+        <div class="grid asym">
+          <section class="panel stack">
+            <div class="row between"><h2>Experiment</h2><button class="btn ghost" data-reset>Reset example</button></div>
+            <div class="stack" data-fields></div>
+            <div class="muted small" data-note></div>
+            <div class="error" role="alert" data-error hidden></div>
+          </section>
+          <section class="panel stack">
+            <div class="od-finds" aria-live="polite" data-summary></div>
+            <div data-plot></div>
+            <div>
+              <label class="row between" for="od-n"><span data-unit></span><span class="mono accent" data-count></span></label>
+              <input type="range" id="od-n" class="od-slider" min="1" max="100" step="1"/>
+            </div>
+            <div class="small" data-result></div>
+          </section>
+        </div>
+        <div class="note small"><strong>What else would have caught your eye?</strong>
+          If you picked the pattern after seeing the data, other patterns might also have seemed remarkable.
+          This calculation covers only the event and opportunities you specified.</div>
+      </div>`;
+
+    const pick = selector => el(root, selector);
+    const fields = pick('[data-fields]');
+    const slider = pick('#od-n');
+    const error = pick('[data-error]');
+    function display(keepExtent = false) {
+      const v = state[mode];
+      const info = modes[mode];
+      let stats;
+      try {
+        stats = calculate(mode, v, keepExtent ? Number(slider.max) : 0);
+      } catch (e) {
+        error.hidden = false;
+        error.textContent = e.message;
+        pick('[data-summary]').innerHTML = '<span class="muted">Check your inputs</span>';
+        pick('[data-plot]').innerHTML = '';
+        pick('[data-count]').textContent = '—';
+        pick('[data-result]').textContent = '';
+        slider.disabled = true;
+        return;
+      }
+      slider.disabled = false;
+      error.hidden = true;
+      const { any, fixed, certain, fixedCertain, impossible, n, k, end, birthday } = stats;
+      const target = birthday ? 'Any shared birthday' : mode === 'streak' ?
+        `A run of ${k} head${k === 1 ? '' : 's'}` : `At least ${k} hit${k === 1 ? '' : 's'}`;
+      const planned = birthday ? 'One chosen pair' :
+        mode === 'streak' ? 'One chosen start' : k === 1 ? 'One chosen trial' : `All ${k} chosen trials`;
+      const metric = (label, text, color, single) => `<div>
+        <div class="od-key small muted ${single ? 'od-fix' : ''}">${label}</div>
+        <div class="metric ${text.length > 8 ? 'od-long' : ''}" style="color:var(--${color})">${esc(text)}</div>
+      </div>`;
+      pick('[data-summary]').innerHTML = metric(planned, pct(fixed, impossible, fixedCertain), 'warm', true)
+        + metric(target, pct(any, impossible, certain), 'accent', false);
+      pick('[data-plot]').innerHTML = chart(stats);
+      slider.min = k;
+      slider.max = end;
+      slider.value = n;
+      pick('[data-unit]').textContent = info.n;
+      pick('[data-count]').textContent = number(n);
+      const opportunities = birthday ? n * (n - 1) / 2 : mode === 'streak' ? n - k + 1 : n;
+      let meaning = birthday
+        ? `${number(n)} people make ${number(opportunities)} possible pairs.`
+        : mode === 'streak'
+          ? `${number(opportunities)} possible starting positions. The calculation accounts for overlap.`
+          : `The expected count is ${Number((n * v.percent / 100).toPrecision(5))} across ${number(n)} trials.`;
+      if (n === k) meaning = 'There is only one way to place the specified event in this experiment.';
+      else if (any > 0 && fixed > 0 && any / fixed > 1.005 && any / fixed < 1e10) {
+        meaning += ' Searching the whole set raises the chance by a factor of ' + number(Number((any / fixed).toPrecision(4))) + '.';
+      }
+      pick('[data-result]').textContent = meaning;
+    }
+    function render() {
+      const info = modes[mode];
+      const v = state[mode];
+      root.querySelectorAll('[data-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      });
+      const field = (key, label, min, max, step = '1') => `<label class="od-field">${label}
+        <input data-field="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${Number.isFinite(v[key]) ? v[key] : ''}">
+      </label>`;
+      fields.innerHTML = (mode === 'birthday'
+        ? field('days', 'Possible dates', 1, 1e6)
+        : field('percent', mode === 'streak' ? 'Chance of heads (%)' : 'Chance per trial (%)', 0, 100, 'any'))
+        + field('n', info.n, mode === 'birthday' ? 2 : 1, limits[mode])
+        + (mode === 'birthday' ? '' : field('k', info.k, 1, mode === 'trials' ? 100 : 64));
+      pick('[data-note]').textContent = info.note;
+      display();
+    }
+    const controller = new AbortController();
+    const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: controller.signal });
+    listen(fields, 'input', event => {
+      state[mode][event.target.dataset.field] = event.target.valueAsNumber;
+      display();
+    });
+    listen(slider, 'input', () => {
+      state[mode].n = slider.valueAsNumber;
+      pick('[data-field=n]').value = slider.value;
+      display(true);
+    });
+    root.querySelectorAll('[data-mode]').forEach(button => listen(button, 'click', () => {
+      mode = button.dataset.mode;
+      render();
+    }));
+    listen(pick('[data-reset]'), 'click', () => {
+      state[mode] = { ...modes[mode].seed };
+      render();
+    });
+    render();
+    return () => controller.abort();
+  });
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // Keep this self-contained. The exact same kernels run in the tests and in each worker.
+  function kernels() {
+    function mix(seed) {
+      let h = seed;
+      for (let i = 0; i < 16384; ++i) {
+        h = (h + 0x9e3779b9) | 0;
+        h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+        h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+        h ^= h >>> 16;
+      }
+      return h >>> 0;
+    }
+
+    function fractal(phase) {
+      let h = 0;
+      for (let y = 0; y < 64; ++y) {
+        const ci = (2 * y - 63) / 64;
+        for (let x = 0; x < 64; ++x) {
+          const cr = (3 * x - 127 + phase) / 64;
+          let a = 0, b = 0, steps = 0;
+          while (steps < 48 && a * a + b * b <= 4) {
+            const next = a * a - b * b + cr;
+            b = 2 * a * b + ci;
+            a = next;
+            ++steps;
+          }
+          h = (Math.imul(h, 31) + steps) | 0;
+        }
+      }
+      return h >>> 0;
+    }
+
+    const functions = { mix, fractal };
+    const expected = { mix: [117055753, 3726951385], fractal: [3948901004, 1799316754] };
+    function measure({ kind, duration, seed }) {
+      const fn = functions[kind];
+      const start = performance.now();
+      let batches = 0;
+      do {
+        const phase = (batches + seed) & 1;
+        if (fn(phase) !== expected[kind][phase]) throw new Error('Incorrect benchmark checksum.');
+        ++batches;
+      } while (performance.now() - start < duration);
+      return batches;
+    }
+    return { mix, fractal, measure };
+  }
+
+  const VERSION = 'CoreBench/1';
+  const MODES = {
+    quick: { name: 'Quick', trials: 3, ms: 250 },
+    extended: { name: 'Extended', trials: 5, ms: 600 }
+  };
+  const JOBS = {
+    mix: { name: '32-bit integer mix', unit: 'million rounds/s', size: 16384 },
+    fractal: { name: 'Mandelbrot · Float64', unit: 'million pixels/s', size: 4096 }
+  };
+  const WARMUP = 150;
+
+  function plan(workers, mode) {
+    if (!Number.isInteger(workers) || workers < 1 || workers > 8 || !Object.hasOwn(MODES, mode))
+      throw new Error('Unsupported test plan.');
+    const series = [];
+    for (const kind of Object.keys(JOBS)) {
+      for (const count of new Set([1, workers])) series.push({ kind, count, samples: [] });
+    }
+    return { version: VERSION, workers, mode, series };
+  }
+
+  function rate(kind, sample) {
+    return sample.batches * JOBS[kind].size / (1000 * sample.ms);
+  }
+
+  function median(values) {
+    if (!values.length) return null;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  function validSample(sample, count, duration) {
+    return Number.isSafeInteger(sample?.batches) && sample.batches >= count &&
+      Number.isFinite(sample.ms) && sample.ms >= duration - 2 && sample.ms <= 10000;
+  }
+
+  function readBaseline(data) {
+    const invalid = () => { throw new Error('Choose a complete CoreBench v1 JSON result.'); };
+    if (data?.version !== VERSION || !Object.hasOwn(MODES, data.mode) || typeof data.mode !== 'string') invalid();
+    const ref = plan(data.workers, data.mode);
+    if (!Array.isArray(data.series) || data.series.length !== ref.series.length) invalid();
+    for (const [i, target] of ref.series.entries()) {
+      const row = data.series[i];
+      if (row?.kind !== target.kind || row.count !== target.count ||
+          !Array.isArray(row.samples) || row.samples.length !== MODES[ref.mode].trials) invalid();
+      for (const sample of row.samples) {
+        if (!validSample(sample, target.count, MODES[ref.mode].ms)) invalid();
+        target.samples.push({ batches: sample.batches, ms: sample.ms });
+      }
+    }
+    return ref;
+  }
+
+  const workerCode = 'const run = (' + kernels.toString() + ')().measure; ' +
+    'self.onmessage = event => self.postMessage(run(event.data));';
+
+  // One synchronized dispatch at a time. Include latency up to the last reply.
+  function createPool(size) {
+    const workers = [];
+    let rejectActive, timer;
+    const url = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+    function stop(reason) {
+      clearTimeout(timer);
+      if (rejectActive) rejectActive(new Error(reason));
+      for (const worker of workers) worker.terminate();
+      workers.length = 0;
+    }
+    try {
+      for (let i = 0; i < size; i++) workers.push(new Worker(url));
+    } catch (e) {
+      stop();
+      throw e;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+
+    async function sample({ count, kind }, duration) {
+      if (!workers.length) throw new Error('Benchmark stopped.');
+      try {
+        return await new Promise((resolve, reject) => {
+          rejectActive = reject;
+          timer = setTimeout(() => stop('Workers timed out. Try fewer workers.'), 5000 + duration);
+          let pending = count, batches = 0;
+          const start = performance.now();
+          for (let seed = 0; seed < count; ++seed) {
+            const worker = workers[seed];
+            worker.onerror = e => {
+              e.preventDefault();
+              stop('Worker failed. Check browser support and try again.');
+            };
+            worker.onmessage = ({ data }) => {
+              if (!Number.isSafeInteger(data) || data < 1) return stop('Invalid worker result.');
+              batches += data;
+              if (--pending === 0) resolve({ batches, ms: performance.now() - start });
+            };
+            worker.postMessage({ kind, duration, seed });
+          }
+        });
+      } finally {
+        clearTimeout(timer);
+        rejectActive = null;
+      }
+    }
+    return { sample, stop };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { kernels, workerCode, rate, median, plan, readBaseline };
+    return;
+  }
+
+  register('cpu', root => {
+    const cores = navigator.hardwareConcurrency || 0;
+    const max = Math.min(8, cores || 2);
+    const counts = max === 1 ? [1] : Array.from({ length: max - 1 }, (_, i) => i + 2);
+    const label = n => n + (n === 1 ? ' worker' : ' workers');
+    const fmt = x => x.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+    const $ = selector => root.querySelector(selector);
+    let pool, result, reference, disposed = false;
+    root.innerHTML = `
+      <style>
+        .cb-track {height:11px;background:var(--line);border-radius:4px;overflow:hidden}
+        .cb-fill {height:100%;background:var(--accent);border-radius:4px;transition:width .18s}
+        .cb-fill.cb-many {background:var(--warm)}
+        .cb-meter {display:grid;gap:7px;font-variant-numeric:tabular-nums}
+        .cb-meter strong {font-size:1.15rem}
+        .cb-chart {padding-top:18px;border-top:1px solid var(--line)}
+        .cb-test progress {width:100%;accent-color:var(--accent);height:8px}
+        .cb-test summary {cursor:pointer}
+        .cb-test [hidden] {display:none}
+        .cb-test label {display:grid;gap:7px}
+        .cb-test select {width:100%}
+        .cb-test .cb-speed {font-weight:600;font-size:1.08rem}
+        .cb-test p {margin:0}
+        .cb-test .cb-compare {overflow-wrap:anywhere}
+      </style>
+      <div class="grid asym cb-test">
+        <section class="panel stack">
+          <div class="row between"><h2>Test plan</h2>
+            <span class="chip">${cores ? cores + ' logical CPUs reported' : 'CPU count unknown'}</span>
+          </div>
+          <label>Worker comparison
+            <select id="cb-workers">${counts.map(n => `<option value="${n}" ${n===Math.min(max,4)?'selected':''}>${n===1?'Single worker only':'1 vs '+label(n)}</option>`).join('')}</select>
+          </label>
+          <label>Sample length
+            <select id="cb-mode">${Object.entries(MODES).map(([id, m]) => `<option value="${id}">${m.name} · ${m.trials} × ${m.ms} ms</option>`).join('')}</select>
+          </label>
+          <div class="note small" id="cb-load"></div>
+          <div class="row"><button class="btn primary grow" id="cb-start">Run benchmark</button>
+            <button class="btn danger" id="cb-cancel" hidden>Stop</button></div>
+          <progress max="1" value="0" aria-label="Benchmark progress"></progress>
+          <div id="cb-status" role="status" class="muted small">Ready. Close other busy apps before testing.</div>
+          <details class="small"><summary>How it measures speed</summary>
+            <p class="muted">Each worker warms up, then repeats a fixed workload. Every batch is checked against a known checksum. The median throughput includes time spent waiting for the slowest worker. Browser, power mode and other apps affect results. Workers can share a CPU.</p>
+          </details>
+        </section>
+        <section class="panel stack">
+          <div class="row between"><h2>Throughput</h2><span id="cb-caption" class="chip"></span></div>
+          <div id="cb-chart" class="stack"></div>
+          <div class="muted small">Longer bars mean more work per second. Each test has its own scale.</div>
+          <details id="cb-trials" class="small" hidden><summary>Trial measurements</summary><div class="tablewrap"></div></details>
+          <div class="row">
+            <button class="btn" id="cb-export" disabled>Export JSON</button>
+            <button class="btn" id="cb-pin" disabled>Set baseline</button>
+            <button class="btn ghost" id="cb-compare">Load baseline</button>
+            <input id="cb-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="row between small">
+            <span class="muted cb-compare" id="cb-baseline">Use an earlier JSON export to compare runs.</span>
+            <button class="btn ghost" id="cb-clear" hidden>Clear baseline</button>
+          </div>
+        </section>
+      </div>`;
+
+    const selected = () => plan(Number($('#cb-workers').value), $('#cb-mode').value);
+    const speeds = row => row.samples.map(s => rate(row.kind, s));
+
+    function paint(report = result || selected()) {
+      const comparable = reference && reference.mode === report.mode && reference.workers === report.workers;
+      const describe = r => MODES[r.mode].name + ' · ' + label(r.workers);
+      $('#cb-caption').textContent = describe(report);
+      $('#cb-clear').hidden = !reference;
+      $('#cb-baseline').textContent = !reference ? 'Use an earlier JSON export to compare runs.' :
+        'Baseline · ' + describe(reference) + (comparable ? ' · Changes shown in percent' : ' · Match the test plan to compare');
+      $('#cb-chart').innerHTML = Object.entries(JOBS).map(([kind, job]) => {
+        const rows = report.series.filter(r => r.kind === kind);
+        const scores = rows.map(r => median(speeds(r)));
+        const scale = Math.max(...scores) || 1;
+        const gain = scores[1] ? fmt(scores[1] / scores[0]) + '×' : '';
+        const bars = rows.map(({count}, i) => {
+          const value = scores[i];
+          let delta = '';
+          if (value && comparable) {
+            const old = reference.series.find(r => r.kind === kind && r.count === count);
+            const change = 100 * (value / median(speeds(old)) - 1);
+            delta = `<span class="small muted">${change>=0?'+':''}${change.toFixed(1)}%</span>`;
+          }
+          return `<div class="cb-meter"><div class="row between small"><span>${label(count)}</span>
+            <span>${delta} <strong class="mono">${value ? fmt(value) : '—'}</strong></span></div>
+            <div class="cb-track"><div class="cb-fill ${i?'cb-many':''}" style="width:${100*value/scale}%"></div></div></div>`;
+        }).join('');
+        return `<div class="stack cb-chart"><div class="row between"><div><h3>${job.name}</h3>
+          <div class="muted small">${job.unit}</div></div><span class="cb-speed accent">${gain}</span></div>${bars}</div>`;
+      }).join('');
+      $('#cb-trials').hidden = !!pool || !result;
+      if (result && !pool) {
+        $('#cb-trials .tablewrap').innerHTML = '<table><thead><tr><th>Test</th><th>Workers</th><th>Trials</th></tr></thead><tbody>' +
+          result.series.map(r => `<tr><td>${JOBS[r.kind].name}</td><td>${r.count}</td><td>${speeds(r).map(fmt).join(' · ')}</td></tr>`).join('') +
+          '</tbody></table>';
+      }
+    }
+
+    function settings() {
+      const p = selected(), mode = MODES[p.mode];
+      const seconds = (p.series.length * (WARMUP + mode.trials * mode.ms)) / 1000;
+      $('#cb-load').textContent = `High CPU load for about ${Math.ceil(seconds)} seconds. Up to ${label(p.workers)}. Leaving this tab stops the test.`;
+      paint();
+    }
+    function controls() {
+      for (const id of ['workers', 'mode', 'start', 'compare', 'clear']) $('#cb-' + id).disabled = !!pool;
+      for (const id of ['pin', 'export']) $('#cb-' + id).disabled = !!pool || !result;
+      $('#cb-cancel').hidden = !pool;
+    }
+
+    async function start() {
+      if (pool || disposed || document.hidden) return;
+      const report = selected(), mode = MODES[report.mode], status = $('#cb-status');
+      const progress = $('progress');
+      progress.value = 0;
+      progress.max = report.series.length * (mode.trials + 1);
+      try {
+        pool = createPool(report.workers);
+        controls();
+        paint(report);
+        for (const row of report.series) {
+          const title = JOBS[row.kind].name + ' · ' + label(row.count);
+          status.textContent = title + ' · Warming up';
+          await pool.sample(row, WARMUP);
+          progress.value++;
+          for (let i = 1; i <= mode.trials; i++) {
+            status.textContent = title + ' · Trial ' + i + ' of ' + mode.trials;
+            const trial = await pool.sample(row, mode.ms);
+            if (!validSample(trial, row.count, mode.ms)) {
+              throw new Error('Inconsistent trial timing. Retry with fewer workers or another browser.');
+            }
+            row.samples.push(trial);
+            progress.value++;
+            paint(report);
+          }
+        }
+        report.finished = new Date().toISOString();
+        report.logicalCPUs = cores || null;
+        result = report;
+        status.textContent = 'Complete. Every batch passed its checksum. Showing medians.';
+      } catch (error) {
+        progress.value = 0;
+        status.textContent = (error.message || 'Unable to run workers.') + (result ? ' Showing last complete run.' : '');
+      } finally {
+        pool?.stop();
+        pool = null;
+        if (!disposed) { controls(); paint(); }
+      }
+    }
+    const stop = () => pool?.stop('Benchmark stopped.');
+    const onVisibility = () => { if (document.hidden) stop(); };
+    $('#cb-start').onclick = start;
+    $('#cb-cancel').onclick = stop;
+    $('#cb-workers').onchange = $('#cb-mode').onchange = settings;
+    $('#cb-pin').onclick = () => { reference = result; paint(); };
+    $('#cb-clear').onclick = () => { reference = null; paint(); };
+    $('#cb-export').onclick = () => saveFile('CoreBench-' + result.finished.replace(/[:.]/g, '-') + '.json',
+      JSON.stringify(result, null, 2), 'application/json');
+    $('#cb-compare').onclick = () => $('#cb-file').click();
+    $('#cb-file').onchange = async event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        if (file.size > 65536) throw new Error('Baseline file is too large.');
+        const data = await file.text();
+        if (disposed || pool) return;
+        reference = readBaseline(JSON.parse(data));
+        paint();
+      } catch (e) {
+        if (!disposed) toast(e instanceof SyntaxError ? 'Choose a CoreBench JSON result.' : e.message);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', stop);
+    settings();
+    return () => {
+      disposed = true;
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', stop);
+    };
+  });
+})();
+
+</script>
+<script>startApp();</script>
+</body>
+</html>

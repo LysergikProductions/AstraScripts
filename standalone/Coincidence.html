@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Coincidence</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0c1017;--surface:#151b25;--line:#2a3442;--text:#f0f4fa;--muted:#a9b6cb;
+  --accent:#66ebc5;--warm:#ffc77e;--hot:#ff907f;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,p,h1,h2,h3,pre,fieldset,figure {margin:0}
+body {min-height:100vh;background:radial-gradient(ellipse at top center,#13212b55,transparent 700px)}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,a,input,select,textarea {touch-action:manipulation}
+textarea {resize:vertical}
+a {color:var(--accent);text-underline-offset:.22em}
+button,a,summary,select,input[type=range],input[type=checkbox],input[type=radio]{cursor:pointer}
+button {border:1px solid var(--line);background:#202a38;border-radius:9px;padding:9px 14px;font-size:.9rem;font-weight:600}
+button,input,select,textarea {max-width:100%}
+button:disabled,input:disabled,select:disabled {cursor:default;opacity:.46}
+button:enabled:hover,.btn:hover {border-color:#5a6c81;filter:brightness(1.12)}
+button:active:enabled,.btn:active {transform:translateY(1px)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+::selection {color:#091f21;background:#94ffda}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]),textarea,select {
+  width:100%;background:#0d131c;border:1px solid #354151;color:var(--text);
+  border-radius:9px;padding:10px 12px;font-size:.94rem;line-height:1.45
+}
+select {text-overflow:ellipsis}
+input {accent-color:var(--accent)}
+input[type=file]{font-size:.84rem}
+input[type=file]::file-selector-button{border:1px solid var(--line);background:#243040;color:var(--text);padding:8px 13px;border-radius:9px;cursor:pointer}
+label {display:block;font-weight:550;font-size:.87rem;color:#d4ddec}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea {display:block;margin-top:6px}
+fieldset {min-width:0;border:1px solid var(--line);border-radius:10px}
+h1[tabindex="-1"]:focus {outline:none}
+h1,h2,h3 {text-wrap:balance;line-height:1.18;letter-spacing:-.035em}
+h1 {font-size:clamp(2rem,4vw,2.65rem);font-weight:645}
+h2 {font-size:1.24rem;font-weight:640;letter-spacing:-.025em}
+h3 {font-size:1.04rem;letter-spacing:-.015em}
+hr {border:none;border-top:1px solid var(--line);margin:0}
+p,li,pre,code,.note {overflow-wrap:anywhere}
+code,pre,textarea,.mono,kbd {font-family:var(--mono)}
+pre {white-space:pre-wrap;padding:14px;background:#0e141d;border-radius:10px;font-size:.85rem;overflow:auto}
+canvas {display:block;max-width:100%}
+table {width:100%;border-collapse:collapse;font-size:.88rem;text-align:left}
+th,td {border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
+th {font-size:.78rem;font-weight:550;color:var(--muted)}
+tr:last-child td {border-bottom:0}
+summary {font-size:.9rem;font-weight:600}
+details[open]>summary {margin-bottom:10px}
+svg {vertical-align:middle}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.grid.asym {grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+.stack {display:flex;flex-direction:column;gap:16px}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,24px);min-width:0}
+.row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between {justify-content:space-between}
+.grow {flex:1}
+.grid>*,.row>*,.stack>* {min-width:0}
+.muted {color:var(--muted)}
+.small {font-size:.84rem}
+.eyebrow {font:600 .71rem/1.5 var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.105em}
+.metric {font-size:clamp(1.75rem,3vw,2.5rem);font-weight:610;letter-spacing:-.045em;line-height:1.15}
+.accent {color:var(--accent)}
+.note {border-radius:10px;background:#0e151f;border:1px solid var(--line);color:#becbde;font-size:.88rem;line-height:1.58;padding:14px 16px}
+.error {color:#ff9a8b}
+.tablewrap {overflow:auto;max-width:100%}
+.chip {display:inline-flex;gap:6px;align-items:center;border-radius:100px;border:1px solid #364252;background:#1b2532;padding:4px 10px;font-size:.77rem;font-weight:550;line-height:1.42}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;color:var(--text);border-radius:9px;background:#202a38;border:1px solid #354153;line-height:1.35;font-size:.9rem;font-weight:580;text-decoration:none;cursor:pointer}
+.btn.primary {background:var(--accent);color:#0b201d;border-color:transparent}
+.btn.ghost {background:transparent;color:#c6d1e1;border:1px solid var(--line)}
+.btn.danger {background:#3c2329;color:#ffb2a5;border:1px solid #733e44}
+.btn[disabled] {cursor:default;filter:none}
+.page-width {width:min(1136px,91vw);margin-inline:auto}
+#topbar {background:#0c1017dc;border-bottom:1px solid var(--line)}
+#topbar .page-width {min-height:75px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand {display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:670;font-size:1.2rem;letter-spacing:-.035em}
+.brand small {font:500 .7rem var(--mono);color:#97a9bf;border-radius:5px;border:1px solid var(--line);padding:3px 6px;letter-spacing:0}
+.brand svg {color:var(--accent);width:34px;height:34px}
+.top-actions {display:flex;align-items:center;gap:24px}
+.top-actions button,.top-actions a,#back-link {border:none;background:none;display:inline-flex;align-items:center;gap:8px;color:#bfcbda;padding:6px 0;font-weight:500;font-size:.9rem;text-decoration:none}
+.top-actions :is(a,button):hover,#back-link:hover {color:var(--text)}
+.top-actions svg,#back-link svg {width:18px;height:18px}
+#stage {padding-bottom:30px}
+.library-heading {margin:42px 0 26px;display:flex;gap:18px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.library-heading h1 {font-size:clamp(2rem,4vw,2.75rem)}
+.library-heading p,.tool-heading p {color:#acbbcf;font-size:.99rem;margin-top:9px}
+.categories {padding:4px;display:inline-flex;gap:2px;border-radius:12px;background:#10161f;border:1px solid var(--line)}
+.categories button {font-size:.84rem;border:1px solid transparent;color:var(--muted);font-weight:530;padding:7px 15px;background:none;border-radius:8px}
+.categories button[aria-pressed=true] {color:#effdf9;background:#25323f;border-color:#344251}
+#catalog {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card {text-decoration:none;display:block;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--text);transition:border-color .18s, transform .18s}
+.card:hover {border-color:var(--ink);transform:translateY(-3px)}
+.card-visual {height:clamp(112px,9vw,136px);overflow:hidden;background:radial-gradient(ellipse at 50% 95%,color-mix(in srgb,var(--ink) 10%,transparent), transparent 80%),#111823;position:relative;border-bottom:1px solid var(--line)}
+.card-visual:before {content:"";position:absolute;inset:0;background-image:radial-gradient(#91abc433 0.9px,transparent 1px);background-size:14px 14px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+.card-visual>svg {display:block;width:100%;height:100%;position:relative;color:var(--ink);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ink) 18%,transparent))}
+.card-no {position:absolute;top:14px;left:17px;color:var(--ink);font:500 .74rem var(--mono);letter-spacing:.03em}
+.card-body {padding:18px 21px 21px}
+.card h2 {display:flex;align-items:center;justify-content:space-between;font-size:1.27rem}
+.card h2 svg {width:20px;height:20px;color:var(--ink);transition:transform .2s}
+.card:hover h2 svg {transform:translateX(3px)}
+.card p {color:#aebbce;font-size:.93rem;line-height:1.48;margin-top:8px}
+.tool-heading {margin:28px 0 24px}
+#back-link {font-size:.85rem;margin-bottom:14px}
+#back-link:hover {color:var(--accent)}
+.tool-heading h1 {display:flex;align-items:center;gap:13px}
+.tool-index {font:500 .82rem var(--mono);color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 26%,var(--surface));border-radius:10px;display:inline-grid;place-items:center;width:38px;height:38px}
+#foot {padding:22px 0 28px;color:#98a8bd;border-top:1px solid var(--line);font-size:.8rem}
+#foot svg {width:16px;height:16px;color:var(--accent)}
+#foot .row {gap:7px}
+#guide {background:var(--surface);width:min(600px,92vw);color:var(--text);border-radius:18px;border:1px solid #3b475a;max-height:85dvh;padding:24px}
+#guide::backdrop {background:#020710c9;backdrop-filter:blur(4px)}
+#guide-content {display:grid;gap:15px;margin-top:15px}
+#guide-content p,#guide-content li {font-size:.94rem;color:#c6d3e4}
+#guide-content li+li {margin-top:9px}
+#guide-content ol {margin:0;padding-left:22px}
+#guide-content li::marker {color:var(--accent)}
+#guide-content a {display:block;text-decoration:none;font-weight:550}
+#guide-content hr {margin:4px 0}
+#toast {position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);background:#d9fff4;border:1px solid var(--accent);color:#0b2620;border-radius:12px;max-width:90vw;width:max-content;font-weight:540;box-shadow:0 10px 40px #010409cc}
+#toast:not(:empty){padding:12px 20px}
+#toast:empty {display:none}
+@media(max-width:950px){
+  #catalog {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.asym,.grid {grid-template-columns:100%}
+  .library-heading {margin-top:30px}
+}
+@media(max-width:635px){
+  #catalog {grid-template-columns:100%;gap:15px}
+  #topbar .page-width {min-height:62px}
+  .brand {gap:7px;font-size:1.08rem}
+  .brand svg {width:29px;height:29px}
+  .brand small,.top-actions span {display:none}
+  .top-actions {gap:14px}
+  .top-actions a,.top-actions button {padding:8px 3px}
+  .categories {width:100%}
+  .categories button {flex:1;padding:7px 5px;font-size:.8rem}
+  .library-heading {margin:24px 0 18px;gap:14px}
+  .library-heading p,.tool-heading p {font-size:.93rem}
+  .tool-heading {margin:17px 0 20px}
+  .tool-index {width:31px;height:31px;font-size:.72rem}
+  .tool-heading h1 {font-size:clamp(1.56rem,7.4vw,2rem);gap:10px}
+  .panel {border-radius:13px}
+  .card-visual {height:102px}
+  .card-body {padding:16px 18px}
+  .card h2 {font-size:1.18rem}
+  #guide {padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="page-width">
+    <a class="brand" id="home" href="#home">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m18 2 3.9 11.8L34 18l-12.1 4.1L18 34l-4.2-11.9L2 18l11.8-4.2Z" fill="currentColor"/><circle cx="18" cy="18" r="3.6" fill="var(--bg)"/><path d="M4 10q3-6 9-6m10 28q6-1 9-7" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>
+      AstraScripts <small>v1.0</small>
+    </a>
+    <nav class="top-actions" aria-label="Resources">
+      <button id="open-guide" aria-label="Field guide" title="Field guide">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Field guide</span>
+      </button>
+      <a href="https://github.com/LysergikProductions/AstraScripts" rel="noreferrer" target="_blank" title="AstraScripts on GitHub" aria-label="View on GitHub">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><span>Source code ↗</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="page-width" id="stage">
+<noscript>Enable JavaScript in your browser to run AstraScripts locally.</noscript>
+</main>
+<footer class="page-width row between" id="foot">
+  <div class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+    Runs locally · No uploads
+  </div>
+  <span>LysergikProductions</span>
+</footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row between">
+    <h2 id="guide-title">Field guide</h2>
+    <button class="btn ghost" id="close-guide" aria-label="Close guide">Close</button>
+  </div>
+  <div id="guide-content"></div>
+</dialog>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const solo = 'odds';
+
+const programs = [
+  {id:'rules', name:'RuleDetective', group:'Experiments', ink:'#6aebcb',
+   description:'Find rules that fit your examples and pick the best input to test next.',
+   steps:['Switch to the five-rule demo. All five rules fit the starting examples.', 'Enter a result for 12. Try 3 to keep the digit sum rule.', 'Switch to the full library to find more explanations. Each suggested input separates the surviving predictions as much as possible.']},
+  {id:'human', name:'HumanRandom', group:'Experiments', ink:'#ba9aff',
+   description:'Try to outsmart a predictor that learns your left and right choices.',
+   steps:['Choose a round length. Press the left or right arrow key, or tap a key on the screen.', 'The predictor commits to a guess before you choose. Aim to keep its accuracy near or below 50%.', 'Check your score at the end. Compare a session where you tried to be unpredictable with a session where you used a real coin.']},
+  {id:'room', name:'RoomFingerprint', group:'Utilities', ink:'#ffba76',
+   description:'Measure how a handclap echoes and fades across frequencies in a room.',
+   steps:['The demo uses a simulated decay so you can explore the graph immediately.', 'Record with the microphone or drop in a short file. Leave a second of quiet, clap once and let the echo fade.', 'Compare the estimated decay across bands. Repeat a few times in the same position before drawing conclusions.']},
+  {id:'bugs', name:'BugShrinker', group:'Utilities', ink:'#89b8ff',
+   description:'Reduce a failing input until only the parts needed to trigger it remain.',
+   steps:['Run the sample to shrink a JSON document while keeping its duplicate key.', 'For a text log, choose required fragments and enter one per line. The reducer removes sections while checking that all fragments survive.', 'The companion Python command in tools/bugshrinker.py can run a trusted local program against candidate inputs. See docs/bugs.md in the repository.']},
+  {id:'odds', name:'Coincidence', group:'Experiments', ink:'#ff958d',
+   description:'See how often a rare event turns up when it has more chances to happen.',
+   steps:['Choose independent trials, a streak, or shared birthdays.', 'Use the slider to see how the number of opportunities affects the probability.', 'Try a streak of ten heads in 1,000 tosses. Possible starts overlap, so the streak calculation accounts for their dependence.']},
+  {id:'cpu', name:'CoreBench', group:'Utilities', ink:'#c9e784',
+   description:'Compare CPU throughput with a single worker and several running in parallel.',
+   steps:['Keep the tab in front, close busy apps and choose the number of workers. The test uses CPU heavily for a short time.', 'Start the benchmark. Each worker warms up before the measured trials. You can stop the test at any time.', 'Save a baseline before changing your setup. Compare using the same browser version, power mode and settings.']}
+];
+const mounts = new Map();
+function register(id, fn) { mounts.set(id, fn); }
+const el = (root, selector) => root.querySelector(selector);
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+}
+function saveFile(filename, data, mime='text/plain') {
+  const blob = data instanceof Blob ? data : new Blob([data], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+let toastTimer;
+function toast(message) {
+  const place = document.getElementById('toast');
+  place.textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => place.textContent = '', 3200);
+}
+const arrow = (back=false) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${back?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg>`;
+const numberOf = p => String(1+programs.indexOf(p)).padStart(2,'0');
+let category = 'All', current = null, unmount;
+function library(stage) {
+  document.title='AstraScripts · Tool library';
+  stage.innerHTML = `<div class="library-heading">
+      <div><h1 tabindex="-1">Tool library</h1>
+        <p>Six small programs for testing ideas, data and hardware.</p></div>
+      <div class="categories" role="group" aria-label="Filter tools">
+        ${['All','Experiments','Utilities'].map(k=>`<button data-category="${k}">${k}</button>`).join('')}
+      </div></div>
+    <div id="catalog"></div>`;
+  function filter() {
+    stage.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed', String(category===b.dataset.category)));
+    el(stage,'#catalog').innerHTML = programs.filter(p=>category==='All'||category===p.group).map(p=>`
+      <a class="card" style="--ink:${p.ink}" href="#${p.id}">
+        <div class="card-visual">${diagram(p.id)}<span class="card-no">${numberOf(p)}</span></div>
+        <div class="card-body"><h2>${p.name}${arrow()}</h2><p>${p.description}</p></div>
+      </a>`).join('');
+  }
+  for(const b of stage.querySelectorAll('[data-category]')) {
+    b.onclick = () => {category = b.dataset.category; filter();};
+  }
+  filter();
+}
+function render(initial=false) {
+  const stage = document.getElementById('stage');
+  const next = programs.find(p=>p.id===(solo||location.hash.slice(1)));
+  if(!initial && next===current) return;
+  if (typeof unmount === 'function') unmount();
+  unmount = null;
+  current = next;
+  document.getElementById('guide').close();
+  document.getElementById('toast').textContent='';
+  if (!current) library(stage);
+  else {
+    document.title = current.name+' · AstraScripts';
+    stage.innerHTML = `<div class="tool-heading" style="--ink:${current.ink}">
+      ${solo?'':`<a href="#home" id="back-link">${arrow(true)} All tools</a>`}
+      <h1 tabindex="-1"><span class="tool-index">${numberOf(current)}</span>${current.name}</h1>
+      <p>${current.description}</p></div><div id="workspace"></div>`;
+    unmount = mounts.get(current.id)(el(stage,'#workspace'));
+  }
+  if (!initial) {
+    el(stage,'h1').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function startApp() {
+  const dialog=document.getElementById('guide');
+  if(solo) {
+    const logo=document.getElementById('home');
+    logo.removeAttribute('href');
+    logo.style.cursor='default';
+  }
+  document.getElementById('open-guide').onclick = () => {
+    el(dialog,'#guide-title').textContent=current ? current.name : 'Field guide';
+    el(dialog,'#guide-content').innerHTML = current ?
+      `<ol>${current.steps.map(s=>`<li>${s}</li>`).join('')}</ol>` :
+      `<p>Choose a question to get started. Each program has its own guide.</p>
+        ${programs.map(p=>`<div><a href="#${p.id}">${p.name} →</a><p class="small">${p.description}</p></div>`).join('')}`;
+    el(dialog,'#guide-content').innerHTML += '<hr><p>Calculations run on your device. Save any results you want to keep before closing a tool.</p>';
+    dialog.showModal();
+  };
+  document.getElementById('close-guide').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog && !dialog.matches(':hover'))dialog.close();};
+  window.addEventListener('hashchange',()=>render());
+  render(true);
+}
+
+
+</script>
+<script>
+// Coincidence • analytic probabilities, no Monte Carlo noise.
+(() => {
+  'use strict';
+
+  const limits = { trials: 1e9, streak: 50000, birthday: 1e6 };
+  function check(value, min, max, name, integer = true) {
+    if (!Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+      throw new RangeError(`${name} must be ${integer ? 'a whole number ' : ''}between ${min} and ${max}.`);
+    }
+  }
+
+  // P(X >= k), X ~ Binomial(n, p). Sum the small tail directly.
+  function atLeast(n, p, k = 1) {
+    check(n, 0, limits.trials, 'Trials');
+    check(p, 0, 1, 'Probability', false);
+    check(k, 1, 100, 'Minimum hits');
+    if (n < k || p === 0) return 0;
+    if (p === 1) return 1;
+    if (k === 1) return -Math.expm1(n * Math.log1p(-p));
+    if (k === n) return p ** k;
+
+    // Starting in log space keeps the first relevant term representable.
+    const upper = n * p < k;
+    const start = upper ? k : k - 1;
+    let logMass = (n - start) * Math.log1p(-p) + start * Math.log(p);
+    for (let j = 1; j <= start; j++) logMass += Math.log((n - j + 1) / j);
+    let term = Math.exp(logMass);
+    let sum = term;
+    if (upper) {
+      for (let i = start; i < n; i++) {
+        term *= ((n - i) / (i + 1)) * (p / (1 - p));
+        sum += term;
+        if (term <= sum * Number.EPSILON) break;
+      }
+    } else {
+      for (let i = start; i > 0; i--) {
+        term *= (i / (n - i + 1)) * ((1 - p) / p);
+        sum += term;
+      }
+    }
+    return Math.min(1, Math.max(0, upper ? sum : 1 - sum));
+  }
+
+  // Absorb each path once, on its first run of k successes. The other
+  // states track the trailing run for paths that haven't yet succeeded.
+  function streakCurve(n, p, k) {
+    check(n, 0, limits.streak, 'Tosses');
+    check(p, 0, 1, 'Probability', false);
+    check(k, 1, 64, 'Run length');
+    const trailing = new Float64Array(k);
+    const found = new Float64Array(n + 1);
+    trailing[0] = 1;
+    let total = 0;
+    let compensation = 0;
+    for (let i = 1; i <= n; i++) {
+      const mass = p * trailing[k - 1] - compensation;
+      const next = total + mass;
+      compensation = (next - total) - mass;
+      total = next;
+      found[i] = Math.min(1, Math.max(found[i - 1], total));
+      // A failure sends all previously unabsorbed paths to state zero.
+      for (let j = k - 1; j > 0; j--) trailing[j] = p * trailing[j - 1];
+      trailing[0] = (1 - p) * (1 - found[i - 1]);
+    }
+    return found;
+  }
+
+  // P(any collision) with n independent draws from m equally likely bins.
+  function collision(n, m = 365) {
+    check(n, 0, limits.birthday, 'Group size');
+    check(m, 1, 1e6, 'Possible dates');
+    if (n < 2) return 0;
+    if (n > m) return 1;
+    let logUnique = 0;
+    for (let i = 1; i < n; i++) {
+      logUnique += Math.log1p(-i / m);
+      if (logUnique < -38) return 1; // Complement is below double precision.
+    }
+    return -Math.expm1(logUnique);
+  }
+
+  const modes = {
+    trials: {
+      name: 'Independent trials', unit: 'trials', n: 'Number of trials', k: 'Minimum hits',
+      seed: { n: 1000000, k: 1, percent: 0.0001 },
+      note: 'Each trial is independent and has the same chance of success. Choose how many hits count, in any order.'
+    },
+    streak: {
+      name: 'Streaks', unit: 'tosses', n: 'Number of tosses', k: 'Heads in a row',
+      seed: { n: 1000, k: 10, percent: 50 },
+      note: 'Tosses are independent. A run of heads can start anywhere. Overlapping runs count as one successful experiment.'
+    },
+    birthday: {
+      name: 'Birthdays', unit: 'people', n: 'People in the room',
+      seed: { n: 23, days: 365 },
+      note: 'Birthdays are independent and each date is equally likely. The same model works for other random labels.'
+    }
+  };
+
+  function calculate(mode, values, extent = 0) {
+    if (!Object.hasOwn(modes, mode)) throw new RangeError('Choose a model.');
+    const birthday = mode === 'birthday';
+    const { n, percent, days } = values;
+    const k = birthday ? 2 : values.k;
+    check(n, birthday ? 2 : 1, limits[mode], modes[mode].n);
+    if (birthday) check(days, 1, 1e6, 'Possible dates');
+    else {
+      check(percent, 0, 100, 'Chance (%)', false);
+      check(k, 1, mode === 'trials' ? 100 : 64, modes[mode].k);
+      if (k > n) throw new RangeError('Increase the number of ' + modes[mode].unit + ' to at least ' + k + '.');
+    }
+    const p = birthday ? 1 / days : percent / 100;
+    const end = Math.min(limits[mode], Math.max(n, extent || Math.max(6, Math.ceil(n * 1.5))));
+    const streaks = mode === 'streak' ? streakCurve(end, p, k) : null;
+    const chance = count => birthday ? collision(count, days)
+      : streaks ? streaks[count] : atLeast(count, p, k);
+    const fixed = birthday ? 1 / days : p ** k;
+    const any = n === k ? fixed : chance(n);
+    const impossible = !birthday && percent === 0;
+    const fixedCertain = birthday ? days === 1 : percent === 100;
+    const certain = birthday ? n > days : fixedCertain;
+    const xs = new Set([0, n, end]);
+    for (let i = 1; i <= 100; i++) {
+      xs.add(Math.round(i * end / 100));
+      xs.add(Math.round(end * (i / 100) ** 4));
+    }
+    const points = Array.from(xs).sort((a,b) => a - b).map(x => [x, x === n ? any : chance(x)]);
+    return { fixed, any, impossible, certain, fixedCertain, end, points, k, n, birthday };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { atLeast, streakCurve, collision, calculate };
+    return;
+  }
+
+  const number = n => n.toLocaleString('en-US');
+  function pct(p, impossible = false, certain = false) {
+    if (impossible) return '0%';
+    if (certain) return '100%';
+    if (p >= 0.99995) return '>99.99%';
+    if (p < 1e-302) return '<1e−300%';
+    if (p < 0.000001) return (p * 100).toExponential(2).replace('e-', 'e−') + '%';
+    return Number((p * 100).toPrecision(4)) + '%';
+  }
+  function chart({ points, n, any, end, fixed }) {
+    const x = v => 45 + 496 * v / end;
+    const y = p => 172 - 150 * p;
+    const path = points.map(([a,b]) => x(a).toFixed(2) + ',' + y(b).toFixed(2)).join(' ');
+    return `<svg class="od-plot" viewBox="0 0 554 194" aria-hidden="true">
+      <defs><linearGradient id="od-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="var(--accent)" stop-opacity=".25"/>
+        <stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/>
+      </linearGradient></defs>
+      ${[0, 0.25, 0.5, 0.75, 1].map(p => `<path d="M45 ${y(p)} H541" stroke="var(--line)"/>
+        <text x="37" y="${y(p) + 4}" text-anchor="end">${p*100}%</text>`).join('')}
+      <polygon points="${path} 541,172" fill="url(#od-fill)"/>
+      <polyline points="${path}" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M45 ${y(fixed)} H541" stroke="var(--warm)" stroke-width="1.8" stroke-dasharray="6 5"/>
+      <path d="M${x(n)} 15 V172" stroke="var(--accent)" opacity=".55" stroke-dasharray="3 4"/>
+      <circle cx="${x(n)}" cy="${y(any)}" r="9" fill="var(--accent)" opacity=".23"/>
+      <circle cx="${x(n)}" cy="${y(any)}" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+      <text x="45" y="190">0</text><text x="541" y="190" text-anchor="end">${number(end)}</text>
+    </svg>`;
+  }
+
+  register('odds', root => {
+    let mode = 'trials';
+    const state = Object.fromEntries(Object.entries(modes).map(([m, d]) => [m, { ...d.seed }]));
+    root.innerHTML = `
+      <style>
+        .od-app .od-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+        .od-app .od-tabs button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
+        .od-app .od-field { display:grid; gap:7px; }
+        .od-app .od-field input { width:100%; font-variant-numeric:tabular-nums; }
+        .od-app .od-plot { width:100%; display:block; overflow:visible; }
+        .od-app .od-plot text { font:13px ui-monospace,monospace; fill:var(--muted); }
+        .od-app .od-finds { display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+        .od-app .od-finds > div { min-width:0; }
+        .od-app .od-finds .metric { font-size:clamp(1.35rem,3vw,2.4rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.25; }
+        .od-app .od-finds .od-long { font-size:clamp(1rem,2.35vw,1.8rem); }
+        .od-app .od-key { display:flex; align-items:center; gap:7px; }
+        .od-app .od-key::before { content:''; display:block; width:16px; border-top:2px solid var(--accent); }
+        .od-app .od-fix::before { border-top:2px dashed var(--warm); }
+        .od-app .od-slider { width:100%; accent-color:var(--accent); cursor:pointer; padding:0; }
+        .od-app [hidden] { display:none; }
+        @media(max-width:560px) {
+          .od-app .od-plot text { font-size:16px; }
+          .od-app .od-tabs button { padding:8px; font-size:12px; }
+          .od-app .od-finds { gap:8px; }
+        }
+      </style>
+      <div class="stack od-app">
+        <div class="od-tabs" role="group" aria-label="Probability model">
+          ${Object.entries(modes).map(([key, item]) => `<button class="btn" data-mode="${key}">${item.name}</button>`).join('')}
+        </div>
+        <div class="grid asym">
+          <section class="panel stack">
+            <div class="row between"><h2>Experiment</h2><button class="btn ghost" data-reset>Reset example</button></div>
+            <div class="stack" data-fields></div>
+            <div class="muted small" data-note></div>
+            <div class="error" role="alert" data-error hidden></div>
+          </section>
+          <section class="panel stack">
+            <div class="od-finds" aria-live="polite" data-summary></div>
+            <div data-plot></div>
+            <div>
+              <label class="row between" for="od-n"><span data-unit></span><span class="mono accent" data-count></span></label>
+              <input type="range" id="od-n" class="od-slider" min="1" max="100" step="1"/>
+            </div>
+            <div class="small" data-result></div>
+          </section>
+        </div>
+        <div class="note small"><strong>What else would have caught your eye?</strong>
+          If you picked the pattern after seeing the data, other patterns might also have seemed remarkable.
+          This calculation covers only the event and opportunities you specified.</div>
+      </div>`;
+
+    const pick = selector => el(root, selector);
+    const fields = pick('[data-fields]');
+    const slider = pick('#od-n');
+    const error = pick('[data-error]');
+    function display(keepExtent = false) {
+      const v = state[mode];
+      const info = modes[mode];
+      let stats;
+      try {
+        stats = calculate(mode, v, keepExtent ? Number(slider.max) : 0);
+      } catch (e) {
+        error.hidden = false;
+        error.textContent = e.message;
+        pick('[data-summary]').innerHTML = '<span class="muted">Check your inputs</span>';
+        pick('[data-plot]').innerHTML = '';
+        pick('[data-count]').textContent = '—';
+        pick('[data-result]').textContent = '';
+        slider.disabled = true;
+        return;
+      }
+      slider.disabled = false;
+      error.hidden = true;
+      const { any, fixed, certain, fixedCertain, impossible, n, k, end, birthday } = stats;
+      const target = birthday ? 'Any shared birthday' : mode === 'streak' ?
+        `A run of ${k} head${k === 1 ? '' : 's'}` : `At least ${k} hit${k === 1 ? '' : 's'}`;
+      const planned = birthday ? 'One chosen pair' :
+        mode === 'streak' ? 'One chosen start' : k === 1 ? 'One chosen trial' : `All ${k} chosen trials`;
+      const metric = (label, text, color, single) => `<div>
+        <div class="od-key small muted ${single ? 'od-fix' : ''}">${label}</div>
+        <div class="metric ${text.length > 8 ? 'od-long' : ''}" style="color:var(--${color})">${esc(text)}</div>
+      </div>`;
+      pick('[data-summary]').innerHTML = metric(planned, pct(fixed, impossible, fixedCertain), 'warm', true)
+        + metric(target, pct(any, impossible, certain), 'accent', false);
+      pick('[data-plot]').innerHTML = chart(stats);
+      slider.min = k;
+      slider.max = end;
+      slider.value = n;
+      pick('[data-unit]').textContent = info.n;
+      pick('[data-count]').textContent = number(n);
+      const opportunities = birthday ? n * (n - 1) / 2 : mode === 'streak' ? n - k + 1 : n;
+      let meaning = birthday
+        ? `${number(n)} people make ${number(opportunities)} possible pairs.`
+        : mode === 'streak'
+          ? `${number(opportunities)} possible starting positions. The calculation accounts for overlap.`
+          : `The expected count is ${Number((n * v.percent / 100).toPrecision(5))} across ${number(n)} trials.`;
+      if (n === k) meaning = 'There is only one way to place the specified event in this experiment.';
+      else if (any > 0 && fixed > 0 && any / fixed > 1.005 && any / fixed < 1e10) {
+        meaning += ' Searching the whole set raises the chance by a factor of ' + number(Number((any / fixed).toPrecision(4))) + '.';
+      }
+      pick('[data-result]').textContent = meaning;
+    }
+    function render() {
+      const info = modes[mode];
+      const v = state[mode];
+      root.querySelectorAll('[data-mode]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      });
+      const field = (key, label, min, max, step = '1') => `<label class="od-field">${label}
+        <input data-field="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${Number.isFinite(v[key]) ? v[key] : ''}">
+      </label>`;
+      fields.innerHTML = (mode === 'birthday'
+        ? field('days', 'Possible dates', 1, 1e6)
+        : field('percent', mode === 'streak' ? 'Chance of heads (%)' : 'Chance per trial (%)', 0, 100, 'any'))
+        + field('n', info.n, mode === 'birthday' ? 2 : 1, limits[mode])
+        + (mode === 'birthday' ? '' : field('k', info.k, 1, mode === 'trials' ? 100 : 64));
+      pick('[data-note]').textContent = info.note;
+      display();
+    }
+    const controller = new AbortController();
+    const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: controller.signal });
+    listen(fields, 'input', event => {
+      state[mode][event.target.dataset.field] = event.target.valueAsNumber;
+      display();
+    });
+    listen(slider, 'input', () => {
+      state[mode].n = slider.valueAsNumber;
+      pick('[data-field=n]').value = slider.value;
+      display(true);
+    });
+    root.querySelectorAll('[data-mode]').forEach(button => listen(button, 'click', () => {
+      mode = button.dataset.mode;
+      render();
+    }));
+    listen(pick('[data-reset]'), 'click', () => {
+      state[mode] = { ...modes[mode].seed };
+      render();
+    });
+    render();
+    return () => controller.abort();
+  });
+})();
+
+</script>
+<script>startApp();</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>%%TITLE%%</title>
+<style>
+%%CSS%%
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="page-width">
+    <a class="brand" id="home" href="#home">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="m18 2 3.9 11.8L34 18l-12.1 4.1L18 34l-4.2-11.9L2 18l11.8-4.2Z" fill="currentColor"/><circle cx="18" cy="18" r="3.6" fill="var(--bg)"/><path d="M4 10q3-6 9-6m10 28q6-1 9-7" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>
+      AstraScripts <small>v1.0</small>
+    </a>
+    <nav class="top-actions" aria-label="Resources">
+      <button id="open-guide" aria-label="Field guide" title="Field guide">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Field guide</span>
+      </button>
+      <a href="https://github.com/LysergikProductions/AstraScripts" rel="noreferrer" target="_blank" title="AstraScripts on GitHub" aria-label="View on GitHub">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><span>Source code ↗</span>
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="page-width" id="stage">
+<noscript>Enable JavaScript in your browser to run AstraScripts locally.</noscript>
+</main>
+<footer class="page-width row between" id="foot">
+  <div class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>
+    Runs locally · No uploads
+  </div>
+  <span>LysergikProductions</span>
+</footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="row between">
+    <h2 id="guide-title">Field guide</h2>
+    <button class="btn ghost" id="close-guide" aria-label="Close guide">Close</button>
+  </div>
+  <div id="guide-content"></div>
+</dialog>
+<div role="status" id="toast"></div>
+<script>
+'use strict';
+const solo = '%%SOLO%%';
+%%APP%%
+</script>
+%%MODULES%%
+<script>startApp();</script>
+</body>
+</html>
